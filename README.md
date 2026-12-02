@@ -1,6 +1,6 @@
 # Mainstream
 
-A daily game: answer 5 quick questions about your life, then watch everyone's answers pour in as dots and see where yours lands. *How normal are you?*
+A daily game: answer 5 quick questions about your life, then watch the screen split into bands sized by how everyone answered. Orange is you. *How normal are you, really?*
 
 A golf-themed version ("On Par") is saved on the `golf-on-par` branch.
 
@@ -61,10 +61,10 @@ All questions are in [`lib/questions.ts`](lib/questions.ts). Edit, push, and Ver
 ## Pages (≈13 page views per full play)
 | URL | Screen |
 |---|---|
-| `/` | Home: the crowd, round #, players today, Play |
+| `/` | Home: masthead, stripes, players today, Play |
 | `/play/1`–`/play/5` | Questions |
-| `/play/1/reveal`–`/play/5/reveal` | Crowd reveal per question |
-| `/results` | Your role, your 5 answers, rarest answer |
+| `/play/1/reveal`–`/play/5/reveal` | Full-screen bands reveal per question |
+| `/results` | Your role, your stripes, rarest answer |
 | `/share` | Share card |
 | `/yesterday` | Final numbers from the previous round |
 | `/seed?key=…` | Private pre-launch voting for friends |
@@ -81,9 +81,9 @@ select answer, count(*) from votes where question_id = 'r1q1' group by 1 order b
 
 ## How results work
 There are no points and no right answers.
-- Each reveal shows everyone's answers as a crowd of dots sorted by answer (one dot per person up to 450, then scaled). Your dot is the orange one.
+- Each reveal turns the screen into the chart: one full-width band per answer, as tall as its share of people. Yours floods orange.
 - Slider questions also say where you fall ("You slept less than 74% of people").
-- Each answer is 🫂 with the crowd (the most common answer) · 🚶 in the minority · 🦄 rare (under 10% of everyone).
+- Results and the share card show your **stripes**: one row per question, split by how everyone answered, with your slice in orange. The copied text turns them into emoji rows (🟧 = share of people who answered like you).
 - Your role for the round depends on how many answers were the most common one:
   5 → NPC · 4 → Background Extra · 3 → Side Character · 2 → Plot Twist · 1 → Main Character · 0 → Final Boss.
   Edit names and lines in [`lib/scoring.ts`](lib/scoring.ts).

@@ -11,17 +11,20 @@ export default function RippleButton({
   className = "",
   onPointerDown,
   sound = true,
+  ripple = true,
   ...rest
-}: ButtonHTMLAttributes<HTMLButtonElement> & { sound?: boolean }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & { sound?: boolean; ripple?: boolean }) {
   const [ripples, setRipples] = useState<Ripple[]>([]);
 
   function handleDown(e: PointerEvent<HTMLButtonElement>) {
-    if (!rest.disabled) {
+    if (!rest.disabled && ripple) {
       const rect = e.currentTarget.getBoundingClientRect();
       const size = Math.max(rect.width, rect.height) * 2.2;
       const r = { id: Date.now() + Math.random(), x: e.clientX - rect.left, y: e.clientY - rect.top, size };
       setRipples((rs) => [...rs, r]);
       setTimeout(() => setRipples((rs) => rs.filter((x) => x.id !== r.id)), 650);
+    }
+    if (!rest.disabled) {
       if (sound) playTap();
       if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate?.(8);
     }

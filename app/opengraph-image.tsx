@@ -5,47 +5,40 @@ export const alt = `${APP_NAME}: how normal are you?`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const INK = "#16140f";
-const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+const INK = "#0e0e0d";
+
+const ROWS: [number, boolean][][] = [
+  [[5, false], [2, true], [3, false]],
+  [[2, false], [6, false], [1.2, true], [2, false]],
+  [[1.3, true], [7, false], [3, false]],
+  [[3, false], [3, false], [4, true]],
+  [[5, false], [1, false], [2.4, true], [2, false]],
+];
 
 export default function Image() {
-  const dots = Array.from({ length: 260 }, (_, i) => {
-    const k = i + 0.5;
-    const r = 15 * Math.sqrt(k);
-    return { x: 900 + r * Math.cos(k * GOLDEN) * 1.1, y: 330 + r * Math.sin(k * GOLDEN) * 0.95 };
-  });
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: "#f2eee6", color: INK, fontFamily: "serif" }}>
-        {dots.map((d, i) => (
-          <div
-            key={i}
-            style={{
-              position: "absolute",
-              left: d.x - 6,
-              top: d.y - 6,
-              width: 12,
-              height: 12,
-              borderRadius: 999,
-              background: INK,
-              opacity: 0.2 + ((i * 13) % 10) / 14,
-              display: "flex",
-            }}
-          />
-        ))}
-        {/* you */}
-        <div style={{ position: "absolute", left: 1046, top: 96, width: 64, height: 64, borderRadius: 999, background: "#ff4f1f", display: "flex" }} />
-
-        <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", paddingLeft: 90, width: 700 }}>
-          <div style={{ display: "flex", fontSize: 150, letterSpacing: -6, lineHeight: 1 }}>
-            Mainstream<span style={{ color: "#ff4f1f" }}>.</span>
-          </div>
-          <div style={{ fontSize: 46, marginTop: 28, opacity: 0.7, fontFamily: "sans-serif" }}>How normal are you?</div>
-          <div style={{ display: "flex", marginTop: 40 }}>
-            <div style={{ display: "flex", padding: "16px 34px", borderRadius: 999, background: INK, color: "#f2eee6", fontSize: 32, fontFamily: "sans-serif" }}>
-              5 questions a day · you vs. everyone
+      <div style={{ width: "100%", height: "100%", display: "flex", background: "#f4f3ef", color: INK, fontFamily: "sans-serif", padding: "80px 90px" }}>
+        <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", width: 560 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+            <div style={{ display: "flex", width: 66, height: 22, gap: 4 }}>
+              <div style={{ display: "flex", flexGrow: 3, background: INK }} />
+              <div style={{ display: "flex", flexGrow: 1.6, background: "#ff4d1a" }} />
+              <div style={{ display: "flex", flexGrow: 2, background: INK }} />
             </div>
+            <div style={{ display: "flex", fontSize: 44, fontWeight: 800, letterSpacing: -2 }}>mainstream</div>
           </div>
+          <div style={{ display: "flex", fontSize: 104, fontWeight: 800, letterSpacing: -5, lineHeight: 0.95, marginTop: 40 }}>How normal are you?</div>
+          <div style={{ fontSize: 28, marginTop: 40, opacity: 0.5, fontFamily: "sans-serif" }}>5 questions a day · you vs. everyone</div>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 18, flex: 1, marginLeft: 40 }}>
+          {ROWS.map((row, r) => (
+            <div key={r} style={{ display: "flex", height: 52, gap: 6 }}>
+              {row.map(([w, you], i) => (
+                <div key={i} style={{ display: "flex", flexGrow: w, flexBasis: 0, background: you ? "#ff4d1a" : INK }} />
+              ))}
+            </div>
+          ))}
         </div>
       </div>
     ),

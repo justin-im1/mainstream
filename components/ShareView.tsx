@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import Dot from "./Dot";
-import MiniCrowd from "./MiniCrowd";
+import { useEffect, useRef, useState } from "react";
+import { toBlob } from "html-to-image";
+import Stripes from "./Stripes";
+import Wordmark from "./Wordmark";
+import { fitStyle } from "@/lib/fit";
 import RippleButton from "./RippleButton";
-import { moodForSummary } from "./ResultsView";
 import { getProgress } from "@/lib/client-store";
 import { shareText, summarize, type RoundSummary } from "@/lib/round-summary";
 
@@ -14,8 +15,9 @@ export default function ShareView({ round }: { round: number }) {
   const router = useRouter();
   const [s, setS] = useState<RoundSummary | null>(null);
   const [copied, setCopied] = useState(false);
-  const [canShare, setCanShare] = useState(false);
   const [origin, setOrigin] = useState("");
+  const [imageState, setImageState] = useState<"idle" | "working" | "done">("idle");
+  const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const sum = summarize(round, getProgress(round));
@@ -25,14 +27,42 @@ export default function ShareView({ round }: { round: number }) {
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read localStorage after hydration
     setS(sum);
-    setCanShare(typeof navigator.share === "function");
     setOrigin(window.location.origin);
   }, [round, router]);
 
   if (!s) return <div className="flex-1" />;
 
   const text = shareText(s, origin);
-  const host = origin.replace(/^https?:\/\//, "");
+
+  /** Turn the card into a PNG and hand it to the phone's share sheet (or download it on desktop). */
+  async function shareImage() {
+    if (!cardRef.current || !s) return;
+    setImageState("working");
+    try {
+      // export the card as it looks at rest: no entrance animation, no outer margin
+      const blob = await toBlob(cardRef.current, {
+        pixelRatio: 3,
+        cacheBust: true,
+        style: { animation: "none", transform: "none", margin: "0", opacity: "1" },
+      });
+      if (!blob) throw new Error("no image");
+      const file = new File([blob], `mainstream-day-${s.round}.png`, { type: "image/png" });
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], text: `${origin}` }).catch(() => {});
+      } else {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = file.name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      }
+      setImageState("done");
+      setTimeout(() => setImageState("idle"), 2200);
+    } catch {
+      setImageState("idle");
+    }
+  }
 
   async function copy() {
     try {
@@ -52,67 +82,48 @@ export default function ShareView({ round }: { round: number }) {
             <path d="M15 5l-7 7 7 7" />
           </svg>
         </Link>
-        <p className="flex-1 text-center eyebrow text-ink/45">Share</p>
+        <p className="flex-1 text-center text-[13px] text-ink/45">Share</p>
       </div>
 
-      <p className="hand text-center text-lg text-accent mt-2">screenshot this ↓</p>
-
-      {/* The card */}
-      <div className="ms-pop mt-3 rounded-[2rem] bg-ink text-paper overflow-hidden px-7 pt-7 pb-6">
-        <div className="flex items-center justify-between">
-          <span className="display text-[1.7rem] tracking-[-0.03em]">
-            Main<span className="italic">stream</span>
-            <span className="text-accent">.</span>
-          </span>
-          <span className="text-xs font-semibold uppercase tracking-[0.16em] text-paper/50">Round {s.round}</span>
+      {/* The card: made to be screenshotted */}
+      <div ref={cardRef} className="ms-pop mt-6 rounded-[1.75rem] bg-accent text-ink px-7 pt-6 pb-7 [container-type:inline-size]">
+        <div className="flex items-baseline justify-between border-b border-ink/15 pb-3">
+          <Wordmark onAccent size="text-[17px]" />
+          <span className="text-[13px] text-ink/60">Day {s.round}</span>
         </div>
 
-        <div className="mt-8 flex items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-paper/50">Today I&apos;m {s.tier.article.trim()}</p>
-            <p className="display text-[3.4rem] leading-[0.9] mt-2 text-balance">{s.tier.name}</p>
-          </div>
-          <div className="shrink-0 mb-1">
-            <Dot mood={moodForSummary(s)} size={60} />
-          </div>
+        <div className="mt-8">
+          <p className="text-[15px] text-ink/70">Today I’m {s.tier.article.trim()}</p>
+          <p className="mega fit uppercase mt-2" style={fitStyle(s.tier.name, "4.6rem")}>{s.tier.name}</p>
         </div>
-        <p className="mt-3 text-paper/65">{s.tier.line}</p>
 
-        <div className="mt-7 flex justify-between rounded-2xl bg-paper px-4 py-4">
-          {s.answered.map((a) => (
-            <div key={a.questionId} className="flex flex-col items-center gap-1">
-              <MiniCrowd result={a.result} size={44} />
-              <span className="display text-ink text-[1.05rem] tabular-nums leading-none">{a.result.pct}%</span>
-            </div>
-          ))}
+        <div className="mt-8">
+          <Stripes rows={s.answered} rowHeight={20} gap={6} tone="accent" showPct />
         </div>
 
         {s.rarest && (
-          <p className="mt-6 display text-[1.55rem] leading-tight text-balance">
-            I&apos;m in the <span className="text-accent">{s.rarest.result.pct}%</span> who {s.rarest.who}.
+          <p className="mt-8 border-t border-ink/15 pt-5 display text-[1.4rem] leading-[1.12] text-balance">
+            I’m in the <span className="text-white">{s.rarest.result.pct}%</span> who {s.rarest.who}.
           </p>
         )}
 
-        <div className="mt-6 flex items-center justify-between text-sm text-paper/45">
-          <span>How normal are you?</span>
-          <span className="font-semibold text-paper/70">{host}</span>
-        </div>
+        <p className="mt-6 text-[13px] text-ink/60">How normal are you?</p>
       </div>
 
-      <div className="mt-7 grid gap-3">
-        <RippleButton onClick={copy} className="btn btn-accent w-full py-4 text-lg">
-          {copied ? "Copied!" : "Copy result"}
+      <div className="action-bar">
+        <RippleButton
+          onClick={shareImage}
+          disabled={imageState === "working"}
+          className="btn btn-ink w-full py-[1.1rem] text-[17px] disabled:opacity-70"
+        >
+          {imageState === "working" ? "Making your card…" : imageState === "done" ? "Done" : "Share image"}
         </RippleButton>
-        {canShare && (
-          <RippleButton onClick={() => navigator.share({ text }).catch(() => {})} className="btn btn-ghost w-full py-4 text-lg">
-            Share…
-          </RippleButton>
-        )}
+        <p className="mt-4 text-center text-[13px]">
+          <button onClick={copy} className="link">
+            {copied ? "Copied" : "Copy as text"}
+          </button>
+        </p>
       </div>
-
-      <pre className="mt-5 whitespace-pre-wrap rounded-2xl bg-ink/[0.05] px-4 py-3 text-center font-sans text-sm text-ink/70">
-        {text}
-      </pre>
     </div>
   );
 }

@@ -5,16 +5,13 @@
   that always means "you".
 */
 @theme inline {
-  --color-paper: #f2eee6;
-  --color-card: #fbf9f4;
-  --color-ink: #16140f;
-  --color-accent: #ff4f1f;
-  --color-accent-deep: #c43a10;
-  --color-accent-soft: #ffc4ab;
-  --color-crowd: #a8a196;
-  --font-sans: var(--font-isans);
-  --font-serif: var(--font-iserif);
-  --font-hand: var(--font-gochi);
+  --color-paper: #f4f3ef;
+  --color-card: #fbfbf9;
+  --color-ink: #0e0e0d;
+  --color-accent: #ff4d1a;
+  --color-accent-deep: #c8380c;
+  --color-accent-soft: #ffc2ad;
+  --font-sans: var(--font-archivo);
 }
 
 html,
@@ -23,48 +20,52 @@ body {
 }
 
 html {
-  background-color: #f2eee6;
+  background-color: #f4f3ef;
 }
 
 body {
   color: var(--color-ink);
   background: var(--color-paper);
-  font-family: var(--font-isans), system-ui, sans-serif;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-variation-settings: "wdth" 100;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
-}
-
-/* Paper grain (very subtle) */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 60;
-  opacity: 0.35;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.45  0 0 0 0 0.4  0 0 0 0.09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  font-feature-settings: "ss01";
 }
 
 ::selection {
   background: var(--color-accent-soft);
 }
 
-/* ── Type ─────────────────────────────────────────────── */
+/* ── Type: one family, two voices ─────────────────────── */
+/* Headlines: normal width, tight, confident */
 .display {
-  font-family: var(--font-iserif), Georgia, serif;
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 0.95;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-weight: 650;
+  font-stretch: 92%;
+  font-variation-settings: "wdth" 92;
+  letter-spacing: -0.035em;
+  line-height: 1;
 }
-.hand {
-  font-family: var(--font-gochi), cursive;
-  letter-spacing: 0.01em;
+/* Mega: ultra-condensed and heavy, for numbers and your role */
+.mega {
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-weight: 800;
+  font-stretch: 62%;
+  font-variation-settings: "wdth" 62;
+  letter-spacing: -0.01em;
+  line-height: 0.84;
+  font-variant-numeric: tabular-nums;
 }
+/* Mega text that always fits the column: set --n to the longest word's length */
+.fit {
+  font-size: min(var(--max, 5.6rem), calc(100cqw / (var(--n, 8) * 0.5)));
+}
+
 .eyebrow {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -75,7 +76,7 @@ body::after {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 999px;
+  border-radius: 14px;
   font-weight: 600;
   letter-spacing: -0.01em;
   transition: transform 120ms ease, background-color 150ms, color 150ms, box-shadow 150ms, opacity 150ms;
@@ -128,6 +129,145 @@ body::after {
   box-shadow: inset 0 0 0 1px rgba(22, 20, 15, 0.08), 0 18px 40px -28px rgba(22, 20, 15, 0.35);
 }
 
+/* Answer rows: hairline bars that fill orange from the left when chosen */
+.choice {
+  position: relative;
+  display: flex;
+  width: calc(100% + 2rem);
+  margin: 0 -1rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.15rem 1rem;
+  text-align: left;
+  box-shadow: inset 0 1px 0 rgba(14, 14, 13, 0.1);
+  transition: color 250ms ease, opacity 200ms;
+  touch-action: manipulation;
+  isolation: isolate;
+}
+.choice::before {
+  content: "";
+  position: absolute;
+  inset: 2px 0;
+  z-index: -1;
+  border-radius: 12px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 420ms cubic-bezier(.7,0,.2,1);
+}
+.choice:last-child {
+  box-shadow: inset 0 1px 0 rgba(14, 14, 13, 0.1), inset 0 -1px 0 rgba(14, 14, 13, 0.1);
+}
+@media (hover: hover) {
+  .choice:hover:not(:disabled)::before { transform: scaleX(0.012); }
+}
+.choice:active:not(:disabled) {
+  opacity: 0.7;
+}
+.choice[data-pressed="true"] {
+  color: #fff;
+  box-shadow: none;
+}
+.choice[data-pressed="true"]::before {
+  transform: scaleX(1);
+}
+.choice .mark {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0;
+  transition: opacity 200ms 250ms;
+}
+.choice[data-pressed="true"] .mark {
+  opacity: 1;
+}
+
+/* Primary action pinned to the bottom of the screen */
+.action-bar {
+  position: sticky;
+  bottom: 0;
+  margin: auto -1.5rem 0;
+  padding: 1.5rem 1.5rem max(1.25rem, env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--color-paper) 70%, transparent);
+  z-index: 20;
+}
+
+/* The orange "you" screen */
+.you-screen {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-accent);
+}
+/* the orange sweeps up from the bottom when you arrive */
+@keyframes ms-flood {
+  from { clip-path: inset(100% 0 0 0); }
+  to   { clip-path: inset(0 0 0 0); }
+}
+.ms-flood { animation: ms-flood 750ms cubic-bezier(.7,0,.2,1) both; }
+
+.action-bar-accent {
+  background: none;
+}
+/* the button's orange backdrop appears only after the flood has filled the screen */
+.action-bar-accent::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to top, var(--color-accent) 70%, transparent);
+  animation: ms-appear 200ms ease 700ms both;
+}
+
+.link {
+  font-weight: 500;
+  color: rgba(22, 20, 15, 0.6);
+  text-decoration: underline;
+  text-decoration-color: rgba(22, 20, 15, 0.25);
+  text-underline-offset: 4px;
+  transition: color 150ms, text-decoration-color 150ms;
+}
+.link:hover {
+  color: var(--color-ink);
+  text-decoration-color: var(--color-ink);
+}
+
+.hairline {
+  border-color: rgba(22, 20, 15, 0.13);
+}
+
+/* ── Page transitions (React <ViewTransition>, see components/Page.tsx) ── */
+/* Only pages animate; the rest of the screen (sound toggle etc.) stays put. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-old(.page-exit) {
+  animation: 140ms cubic-bezier(.4,0,1,1) both vt-fade reverse;
+}
+::view-transition-new(.page-enter) {
+  animation:
+    240ms cubic-bezier(0,0,.2,1) 90ms both vt-fade,
+    380ms cubic-bezier(.2,.9,.25,1) both vt-rise;
+}
+@keyframes vt-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes vt-rise {
+  from { translate: 0 10px; }
+  to   { translate: 0 0; }
+}
+
+/* A loader that only shows up if loading takes a while (no flash on fast navigations) */
+@keyframes ms-appear {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.ms-late { opacity: 0; animation: ms-appear 300ms ease 500ms forwards; }
+
 /* ── Animations ───────────────────────────────────────── */
 @keyframes ms-ripple {
   from { transform: translate(-50%, -50%) scale(0); opacity: 0.3; }
@@ -176,10 +316,37 @@ body::after {
 .ms-blink { transform-box: fill-box; transform-origin: center; animation: ms-blink 4.2s infinite; }
 
 @keyframes ms-pulse {
-  0%   { box-shadow: 0 0 0 0 rgba(255, 79, 31, 0.6); }
-  100% { box-shadow: 0 0 0 9px rgba(255, 79, 31, 0); }
+  0%   { box-shadow: 0 0 0 0 rgba(22, 20, 15, 0.35); }
+  100% { box-shadow: 0 0 0 7px rgba(22, 20, 15, 0); }
 }
 .ms-pulse { animation: ms-pulse 1.6s ease-out infinite; }
+
+@keyframes ms-grow {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+.ms-grow { transform-origin: left center; animation: ms-grow 700ms cubic-bezier(.7,0,.2,1) both; }
+
+/* Home stripes gently breathe: each slice eases between two widths */
+@keyframes ms-breathe {
+  0%, 100% { flex-grow: var(--a); }
+  50%      { flex-grow: var(--b); }
+}
+
+/* the reveal's ink bands wipe down into place */
+@keyframes ms-wipe {
+  from { clip-path: inset(0 0 100% 0); }
+  to   { clip-path: inset(0 0 0 0); }
+}
+.ms-wipe { animation: ms-wipe 420ms cubic-bezier(.7,0,.2,1) both; }
+
+/* bottom sheet slides away when closed */
+@keyframes ms-sheet-out {
+  to { opacity: 0; transform: translateY(24px); }
+}
+.ms-sheet-out { animation: ms-sheet-out 200ms cubic-bezier(.4,0,1,1) forwards; }
+@keyframes ms-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+dialog[open]::backdrop { animation: ms-backdrop-in 250ms ease both; }
 
 @keyframes ms-drift {
   0%, 100% { transform: translate(0, 0); }
@@ -198,7 +365,7 @@ body::after {
 }
 .ms-range::-webkit-slider-runnable-track {
   height: 6px;
-  border-radius: 999px;
+  border-radius: 1px;
   background: linear-gradient(90deg, var(--color-accent) var(--fill, 50%), rgba(22, 20, 15, 0.12) var(--fill, 50%));
 }
 .ms-range::-moz-range-track {
@@ -213,18 +380,18 @@ body::after {
 }
 .ms-range::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 34px;
-  height: 34px;
-  margin-top: -14px;
-  border-radius: 50%;
+  width: 18px;
+  height: 40px;
+  margin-top: -17px;
+  border-radius: 4px;
   background: var(--color-accent);
-  border: 4px solid var(--color-card);
-  box-shadow: 0 6px 16px -6px rgba(255, 79, 31, 0.9);
+  border: 3px solid var(--color-paper);
+  box-shadow: 0 8px 18px -8px rgba(255, 77, 26, 0.9);
 }
 .ms-range::-moz-range-thumb {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
+  width: 14px;
+  height: 36px;
+  border-radius: 4px;
   background: var(--color-accent);
   border: 4px solid var(--color-card);
 }
@@ -237,7 +404,12 @@ body::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ms-bob, .ms-rise, .ms-ripple, .ms-pop, .ms-shake, .ms-blink, .ms-pulse {
+  ::view-transition-old(.page-exit),
+  ::view-transition-new(.page-enter) {
+    animation: none;
+  }
+  .ms-late { opacity: 1; animation: none; }
+  .ms-bob, .ms-rise, .ms-ripple, .ms-pop, .ms-shake, .ms-blink, .ms-pulse, .ms-grow, .ms-flood, .ms-wipe, .ms-sheet-out {
     animation: none !important;
   }
 }

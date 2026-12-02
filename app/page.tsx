@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import Countdown from "@/components/Countdown";
-import HomeCrowd from "@/components/HomeCrowd";
+import Page from "@/components/Page";
+import HomeStripes from "@/components/HomeStripes";
 import HomePlay from "@/components/HomePlay";
 import Wordmark from "@/components/Wordmark";
-import { TAGLINE } from "@/lib/brand";
 import { getRound, TOTAL_ROUNDS } from "@/lib/questions";
 import { currentPhase, lastFinishedRound, LAUNCH_DATE, TIMEZONE } from "@/lib/schedule";
 import { getCounts, getPlayerCount } from "@/lib/db";
@@ -13,11 +13,11 @@ import { headline, roundStats } from "@/lib/yesterday";
 function roundDateLabel(round: number): string {
   const [y, m, d] = LAUNCH_DATE.split("-").map(Number);
   const date = new Date(Date.UTC(y, m - 1, d + round - 1, 12));
-  return date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 }
 
 export default async function Home() {
-  await connection(); // depends on today's date → render per request
+  await connection(); // depends on today’s date → render per request
   const phase = currentPhase();
 
   let players = 0;
@@ -27,7 +27,7 @@ export default async function Home() {
     players = await getPlayerCount(questionIds);
   }
 
-  // A one-line teaser from yesterday's final results ("86% left their bed a mess")
+  // A one-line teaser from yesterday’s final results ("86% left their bed a mess")
   let yesterday: string | null = null;
   const yRound = lastFinishedRound();
   if (yRound !== null && phase.phase === "live") {
@@ -40,17 +40,20 @@ export default async function Home() {
   }
 
   return (
-    <div className="flex-1 flex flex-col">
-      <p className="eyebrow text-ink/45 mt-3 h-4">
-        {phase.phase === "live" &&
-          `${phase.round === TOTAL_ROUNDS ? "Final round" : `Round ${phase.round} of ${TOTAL_ROUNDS}`} · ${roundDateLabel(phase.round)}`}
-      </p>
-
-      <header className="mt-6">
+    <Page>
+      <div className="flex h-10 items-center justify-between pr-11">
         <Wordmark />
-        <p className="mt-2 text-lg text-ink/60">
-          You vs. everyone. <span className="hand text-accent text-xl">{TAGLINE}</span>
-        </p>
+        <span className="text-[13px] text-ink/45 tabular-nums">
+          {phase.phase === "live" ? `Day ${phase.round} · ${roundDateLabel(phase.round)}` : ""}
+        </span>
+      </div>
+
+      <header className="mt-[min(2.5rem,4dvh)]">
+        <h1 className="display text-[min(3.2rem,7.2dvh)] leading-[0.94]">
+          How normal
+          <br />
+          are you?
+        </h1>
       </header>
 
       {phase.phase === "live" && (
@@ -59,9 +62,9 @@ export default async function Home() {
 
       {phase.phase === "before" && (
         <div className="ms-rise mt-12">
-          <HomeCrowd />
-          <p className="display text-[2.6rem] mt-8">Doors open in</p>
-          <p className="display text-[4.5rem] text-accent tabular-nums leading-none mt-1">
+          <HomeStripes />
+          <p className="display text-[2.4rem] mt-10">Doors open in</p>
+          <p className="mega text-[6rem] mt-2">
             {phase.daysUntil === 1 ? <Countdown /> : `${phase.daysUntil} days`}
           </p>
           <p className="mt-4 text-ink/60">
@@ -72,14 +75,14 @@ export default async function Home() {
 
       {phase.phase === "over" && (
         <div className="ms-rise mt-12">
-          <HomeCrowd mood="cool" />
-          <p className="display text-[3.2rem] mt-8">That&apos;s a wrap.</p>
+          <HomeStripes />
+          <p className="display text-[2.8rem] mt-10">That’s a wrap.</p>
           <p className="mt-3 text-ink/60 text-balance">All {TOTAL_ROUNDS} rounds are done. Thanks for playing.</p>
           <Link href="/yesterday" className="btn btn-ink mt-8 px-8 py-4 text-lg">
             See the final results
           </Link>
         </div>
       )}
-    </div>
+    </Page>
   );
 }

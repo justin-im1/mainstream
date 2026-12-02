@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 //  MAINSTREAM QUESTIONS — edit freely, then push to redeploy.
 //
-//  The game isn't about guessing right. Players answer honestly about
+//  The game isn’t about guessing right. Players answer honestly about
 //  their own life, then see how they compare to everyone else.
 //
 //  • 5 rounds × 5 questions. Round 1 = launch day, round 2 = the next day, etc.
@@ -12,8 +12,8 @@
 //    kind "slider" → whole numbers from min to max
 //        format "time" → each step is 30 minutes: value 14 = 7:00 AM, 15 = 7:30 AM,
 //        48 = 12:00 AM (midnight), 50 = 1:00 AM (next day)
-//  • `who` powers the results headline: "You're in the 4% who <who>".
-//    For pick/binary it's one phrase per option; for sliders a template with {x}.
+//  • `who` powers the results headline: "You’re in the 4% who <who>".
+//    For pick/binary it’s one phrase per option; for sliders a template with {x}.
 //  • `compare` (sliders only) words the percentile line:
 //    "You <more> 61% of people" / "You <less> 74% of people".
 // ─────────────────────────────────────────────────────────────
@@ -41,144 +41,172 @@ export type SliderQuestion = Base & {
 export type Question = ChoiceQuestion | SliderQuestion;
 
 export const ROUNDS: Question[][] = [
-  // ── Round #1 · Wednesday ─────────────────────────────────
+  // ── Day 1 · Wednesday (launch: the strongest, most relatable hooks) ──
   [
     {
-      id: "r1q1", emoji: "😴", kind: "slider", prompt: "How many hours did you sleep last night?",
-      min: 0, max: 12, unit: "hrs", maxLabel: "12+ hrs",
-      who: "slept {x} last night", compare: { more: "slept more than", less: "slept less than" },
+      id: "r1q1", emoji: "⏱️", kind: "slider", prompt: "How many minutes late still counts as “on time”?",
+      min: 0, max: 30, unit: "min", maxLabel: "30+ min",
+      who: "think {x} late is still on time",
+      compare: { more: "are more relaxed about lateness than", less: "are stricter about lateness than" },
     },
     {
-      id: "r1q2", emoji: "⏰", kind: "slider", format: "time", prompt: "What time did you wake up today?",
-      min: 8, max: 24, minLabel: "Before 4 AM", maxLabel: "Noon+",
-      who: "woke up at {x}", compare: { more: "woke up later than", less: "woke up earlier than" },
+      id: "r1q2", emoji: "🏃", kind: "binary", prompt: "Ever texted “on my way” before you left?",
+      options: ["Guilty", "Never"],
+      who: { Guilty: "text “on my way” before leaving", Never: "only say “on my way” when it’s true" },
     },
     {
-      id: "r1q3", emoji: "🛏️", kind: "binary", prompt: "Did you make your bed today?",
-      options: ["Yes", "No"],
-      who: { Yes: "made their bed today", No: "left their bed a mess" },
+      id: "r1q3", emoji: "🎙️", kind: "pick", prompt: "A friend sends a 3-minute voice note. You…",
+      options: ["Play it at 2x", "Play it normally", "Save it for later", "Never listen"],
+      who: {
+        "Play it at 2x": "play voice notes at 2x",
+        "Play it normally": "listen to voice notes at normal speed",
+        "Save it for later": "save voice notes for later",
+        "Never listen": "never actually listen to voice notes",
+      },
     },
     {
-      id: "r1q4", emoji: "🧦", kind: "binary", prompt: "Do you sleep with socks on?",
-      options: ["Socks on", "Socks off"],
-      who: { "Socks on": "sleep with socks on", "Socks off": "sleep with socks off" },
+      id: "r1q4", emoji: "👟", kind: "binary", prompt: "Shoes on inside the house?",
+      options: ["Shoes on, it’s fine", "Shoes off at the door"],
+      who: { "Shoes on, it’s fine": "wear shoes inside the house", "Shoes off at the door": "make everyone take their shoes off" },
     },
     {
-      id: "r1q5", emoji: "🍍", kind: "binary", prompt: "Pineapple on pizza?",
-      options: ["Yes, love it", "Absolutely not"],
-      who: { "Yes, love it": "love pineapple on pizza", "Absolutely not": "refuse pineapple on pizza" },
+      id: "r1q5", emoji: "🚫", kind: "pick", prompt: "How many people have you blocked?",
+      options: ["Zero", "1–5", "6–20", "20+"],
+      who: { Zero: "have never blocked anyone", "1–5": "have blocked 1–5 people", "6–20": "have blocked 6–20 people", "20+": "have blocked 20+ people" },
     },
   ],
-  // ── Round #2 · Thursday ──────────────────────────────────
+  // ── Day 2 · Thursday ─────────────────────────────────────
   [
     {
-      id: "r2q1", emoji: "🌤️", kind: "slider", prompt: "Rate your day so far.",
-      min: 1, max: 10,
-      who: "rated their day a {x}/10", compare: { more: "rated your day higher than", less: "rated your day lower than" },
+      id: "r2q1", emoji: "🔴", kind: "slider", prompt: "How many apps have a red notification badge right now?",
+      min: 0, max: 12, unit: "apps", maxLabel: "12+ apps",
+      who: "have {x} with red badges right now",
+      compare: { more: "have more red badges than", less: "have fewer red badges than" },
     },
     {
-      id: "r2q2", emoji: "💬", kind: "pick", prompt: "How many unread texts do you have right now?",
-      options: ["Zero", "1–5", "6–50", "50+"],
-      who: { Zero: "have zero unread texts", "1–5": "have 1–5 unread texts", "6–50": "have 6–50 unread texts", "50+": "have 50+ unread texts" },
+      id: "r2q2", emoji: "📅", kind: "binary", prompt: "A friend cancels plans last minute. Honestly, you feel…",
+      options: ["Annoyed", "Relieved"],
+      who: { Annoyed: "get annoyed when plans get canceled", Relieved: "feel relieved when plans get canceled" },
     },
     {
-      id: "r2q3", emoji: "🚿", kind: "binary", prompt: "When do you shower?",
-      options: ["Morning", "Night"],
-      who: { Morning: "shower in the morning", Night: "shower at night" },
+      id: "r2q3", emoji: "🍪", kind: "pick", prompt: "Food hits the floor. What happens?",
+      options: ["5-second rule", "Depends who saw", "Straight to the trash"],
+      who: {
+        "5-second rule": "follow the 5-second rule",
+        "Depends who saw": "eat floor food if nobody saw",
+        "Straight to the trash": "trash floor food instantly",
+      },
     },
     {
-      id: "r2q4", emoji: "🧻", kind: "binary", prompt: "Toilet paper: over or under?",
-      options: ["Over", "Under"],
-      who: { Over: "hang toilet paper over", Under: "hang toilet paper under" },
+      id: "r2q4", emoji: "🚿", kind: "binary", prompt: "Do you win fake arguments in the shower?",
+      options: ["Undefeated", "No, I’m normal"],
+      who: { Undefeated: "win fake arguments in the shower", "No, I’m normal": "don’t argue with imaginary people" },
     },
     {
-      id: "r2q5", emoji: "🦆", kind: "binary", prompt: "Fight 1 horse-sized duck or 100 duck-sized horses?",
-      options: ["1 horse-sized duck", "100 duck-sized horses"],
-      who: { "1 horse-sized duck": "would fight the giant duck", "100 duck-sized horses": "would fight 100 tiny horses" },
+      id: "r2q5", emoji: "💬", kind: "pick", prompt: "Your role in the group chat?",
+      options: ["The planner", "The meme sender", "The silent reader", "Replies 6 hrs later"],
+      who: {
+        "The planner": "are the planner in the group chat",
+        "The meme sender": "keep the group chat stocked with memes",
+        "The silent reader": "read the group chat and never talk",
+        "Replies 6 hrs later": "reply to the group chat 6 hours later",
+      },
     },
   ],
-  // ── Round #3 · Friday ────────────────────────────────────
+  // ── Day 3 · Friday ───────────────────────────────────────
   [
     {
-      id: "r3q1", emoji: "🔔", kind: "slider", prompt: "How many alarms did you set this morning?",
-      min: 0, max: 8, maxLabel: "8+",
-      who: "set {x} alarms this morning", compare: { more: "set more alarms than", less: "set fewer alarms than" },
+      id: "r3q1", emoji: "📱", kind: "slider", prompt: "How old were you when you got your first phone?",
+      min: 6, max: 18, unit: "yrs old", minLabel: "6 or younger", maxLabel: "18+",
+      who: "got their first phone at {x}",
+      compare: { more: "got your first phone later than", less: "got your first phone younger than" },
     },
     {
-      id: "r3q2", emoji: "☕", kind: "pick", prompt: "What was the first thing you drank today?",
-      options: ["Water", "Coffee", "Tea", "Something else"],
-      who: { Water: "started the day with water", Coffee: "started the day with coffee", Tea: "started the day with tea", "Something else": "started the day with something else" },
+      id: "r3q2", emoji: "✈️", kind: "binary", prompt: "Is it OK to recline your seat on a plane?",
+      options: ["Yes, I recline", "Never, it’s rude"],
+      who: { "Yes, I recline": "recline their plane seat without guilt", "Never, it’s rude": "think reclining your seat is a crime" },
     },
     {
-      id: "r3q3", emoji: "🥣", kind: "binary", prompt: "Cereal first or milk first?",
-      options: ["Cereal first", "Milk first"],
-      who: { "Cereal first": "pour cereal first", "Milk first": "pour milk first" },
+      id: "r3q3", emoji: "🧹", kind: "pick", prompt: "When do you actually clean your room?",
+      options: ["Regularly", "Only before guests", "Not even then"],
+      who: { Regularly: "clean their room regularly", "Only before guests": "only clean when guests are coming", "Not even then": "don’t clean even for guests" },
     },
     {
-      id: "r3q4", emoji: "📸", kind: "pick", prompt: "How many photos are in your camera roll?",
-      options: ["Under 1,000", "1k–10k", "10k–30k", "30k+"],
-      who: { "Under 1,000": "have under 1,000 photos", "1k–10k": "have 1k–10k photos", "10k–30k": "have 10k–30k photos", "30k+": "have 30k+ photos" },
+      id: "r3q4", emoji: "👋", kind: "binary", prompt: "Leaving a party, you…",
+      options: ["Say bye to everyone", "Just vanish"],
+      who: { "Say bye to everyone": "say bye to everyone before leaving", "Just vanish": "vanish from parties without saying bye" },
     },
     {
-      id: "r3q5", emoji: "🍕", kind: "pick", prompt: "Your go-to pizza topping?",
-      options: ["Pepperoni", "Plain cheese", "Veggies", "Something weird"],
-      who: { Pepperoni: "go for pepperoni", "Plain cheese": "keep it plain cheese", Veggies: "go for veggies", "Something weird": "pick something weird" },
+      id: "r3q5", emoji: "🍕", kind: "pick", prompt: "There’s one slice of pizza left. You…",
+      options: ["Just take it", "Ask if anyone wants it", "Leave it forever"],
+      who: { "Just take it": "just take the last slice", "Ask if anyone wants it": "ask before taking the last slice", "Leave it forever": "leave the last slice there forever" },
     },
   ],
-  // ── Round #4 · Saturday ──────────────────────────────────
+  // ── Day 4 · Saturday ─────────────────────────────────────
   [
     {
-      id: "r4q1", emoji: "🌙", kind: "slider", format: "time", prompt: "What time did you go to bed last night?",
-      min: 42, max: 54, minLabel: "9 PM or earlier", maxLabel: "3 AM+",
-      who: "went to bed at {x}", compare: { more: "stayed up later than", less: "went to bed earlier than" },
+      id: "r4q1", emoji: "🔋", kind: "slider", prompt: "How many hours of hanging out before your social battery dies?",
+      min: 1, max: 12, unit: "hrs", minLabel: "1 hr", maxLabel: "12+ hrs",
+      who: "have a social battery that lasts {x}",
+      compare: { more: "can hang out longer than", less: "run out of social battery sooner than" },
     },
     {
-      id: "r4q2", emoji: "📱", kind: "slider", prompt: "Hours on your phone yesterday? (Check screen time!)",
-      min: 0, max: 12, unit: "hrs", maxLabel: "12+ hrs",
-      who: "spent {x} on their phone", compare: { more: "were on your phone more than", less: "were on your phone less than" },
+      id: "r4q2", emoji: "🍦", kind: "binary", prompt: "Mint chocolate chip ice cream is…",
+      options: ["Elite", "Toothpaste"],
+      who: { Elite: "think mint chip is elite", Toothpaste: "think mint chip tastes like toothpaste" },
     },
     {
-      id: "r4q3", emoji: "🥦", kind: "binary", prompt: "Have you eaten a vegetable today?",
-      options: ["Yes", "Not yet"],
-      who: { Yes: "already ate a vegetable today", "Not yet": "haven't eaten a vegetable yet" },
+      id: "r4q3", emoji: "🪥", kind: "pick", prompt: "How long do you actually brush your teeth?",
+      options: ["The full 2 minutes", "About 1 minute", "20 seconds, tops"],
+      who: { "The full 2 minutes": "brush for the full 2 minutes", "About 1 minute": "brush for about a minute", "20 seconds, tops": "brush for 20 seconds, tops" },
     },
     {
-      id: "r4q4", emoji: "😂", kind: "pick", prompt: "How do you laugh over text?",
-      options: ["lol", "haha", "😂", "LMAO"],
-      who: { lol: "laugh with “lol”", haha: "laugh with “haha”", "😂": "laugh with 😂", LMAO: "laugh in all caps" },
+      id: "r4q4", emoji: "✍️", kind: "binary", prompt: "Your texting style?",
+      options: ["One long message", "Lots of tiny texts"],
+      who: { "One long message": "send one long text", "Lots of tiny texts": "send 7 tiny texts instead of 1" },
     },
     {
-      id: "r4q5", emoji: "🌶️", kind: "slider", prompt: "How much spice can you handle?",
-      min: 1, max: 10,
-      who: "rate their spice tolerance {x}/10", compare: { more: "handle more spice than", less: "handle less spice than" },
+      id: "r4q5", emoji: "🔍", kind: "pick", prompt: "Deepest you’ve scrolled on someone’s profile?",
+      options: ["Just the top", "A few months back", "Years deep", "Liked an old post 💀"],
+      who: {
+        "Just the top": "only look at the top of a profile",
+        "A few months back": "scroll a few months deep on profiles",
+        "Years deep": "scroll years deep on people’s profiles",
+        "Liked an old post 💀": "have accidentally liked an old post while scrolling",
+      },
     },
   ],
-  // ── Round #5 · Sunday (final round) ──────────────────────
+  // ── Day 5 · Sunday (final day: end on the classic debate) ─
   [
     {
-      id: "r5q1", emoji: "📆", kind: "slider", prompt: "Rate your week.",
-      min: 1, max: 10,
-      who: "rated their week a {x}/10", compare: { more: "rated your week higher than", less: "rated your week lower than" },
+      id: "r5q1", emoji: "📸", kind: "slider", prompt: "How many screenshots have you taken today?",
+      min: 0, max: 12, maxLabel: "12+",
+      who: "took {x} screenshots today",
+      compare: { more: "screenshot more than", less: "screenshot less than" },
     },
     {
-      id: "r5q2", emoji: "👟", kind: "pick", prompt: "How many steps did you take yesterday?",
-      options: ["Under 3k", "3k–7k", "7k–12k", "12k+"],
-      who: { "Under 3k": "walked under 3k steps", "3k–7k": "walked 3k–7k steps", "7k–12k": "walked 7k–12k steps", "12k+": "walked 12k+ steps" },
+      id: "r5q2", emoji: "🙃", kind: "binary", prompt: "Is replying “k” rude?",
+      options: ["Yes, it’s hostile", "No, it means okay"],
+      who: { "Yes, it’s hostile": "think replying “k” is hostile", "No, it means okay": "think “k” is a perfectly normal reply" },
     },
     {
-      id: "r5q3", emoji: "📲", kind: "binary", prompt: "Do you reply to texts right away?",
-      options: ["Right away", "Whenever I feel like it"],
-      who: { "Right away": "reply to texts right away", "Whenever I feel like it": "reply whenever they feel like it" },
+      id: "r5q3", emoji: "🪑", kind: "binary", prompt: "Is there a clothes pile on a chair in your room?",
+      options: ["The Chair exists", "No chair pile"],
+      who: { "The Chair exists": "have a clothes chair", "No chair pile": "have no clothes chair" },
     },
     {
-      id: "r5q4", emoji: "🥄", kind: "binary", prompt: "Is cereal a soup?",
-      options: ["Yes", "No"],
-      who: { Yes: "think cereal is a soup", No: "think cereal is NOT a soup" },
+      id: "r5q4", emoji: "📞", kind: "pick", prompt: "A friend calls without texting first. You…",
+      options: ["Pick up", "Let it ring, then text", "Assume something’s wrong"],
+      who: {
+        "Pick up": "pick up when a friend calls out of nowhere",
+        "Let it ring, then text": "let calls ring out and then text “what’s up?”",
+        "Assume something’s wrong": "assume something’s wrong when a friend calls",
+      },
     },
     {
-      id: "r5q5", emoji: "🔢", kind: "pick", prompt: "Pick a number.",
-      options: ["3", "7", "13", "42"],
-      who: { "3": "picked 3", "7": "picked 7", "13": "picked 13", "42": "picked 42" },
+      id: "r5q5", emoji: "💧", kind: "binary", prompt: "Is water wet?",
+      options: ["Yes, obviously", "No, it makes things wet"],
+      who: { "Yes, obviously": "think water is wet", "No, it makes things wet": "will die on the hill that water isn’t wet" },
     },
   ],
 ];

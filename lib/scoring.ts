@@ -1,4 +1,4 @@
-// How your answer compares to everyone else's. There are no points and no right answers.
+// How your answer compares to everyone else’s. There are no points and no right answers.
 import { answerLabel, type Question } from "./questions";
 
 export type Counts = Record<string, number>;
@@ -41,26 +41,21 @@ export function levelFor(r: Pick<AnswerResult, "pct" | "isTop">): Level {
   return LEVELS.rare;
 }
 
-export function answerEmoji(r: Pick<AnswerResult, "pct" | "isTop">): string {
-  return levelFor(r).emoji;
-}
-
-/** The round's role, by how many of your answers were the most common one. */
+/** The round’s role, by how many of your answers were the most common one. */
 export type Tier = {
   name: string;
   /** "an NPC", "a Plot Twist", "the Final Boss" */
   article: "a " | "an " | "the ";
   line: string;
-  mood: "idle" | "happy" | "ok" | "nervous" | "shook" | "cool" | "npc" | "sly" | "boss";
 };
 
 export const TIERS: Tier[] = [
-  { name: "Final Boss", article: "the ", line: "Nobody is ready for you.", mood: "boss" }, // 0 with the crowd
-  { name: "Main Character", article: "the ", line: "The camera follows you.", mood: "cool" }, // 1
-  { name: "Plot Twist", article: "a ", line: "Nobody saw your answers coming.", mood: "sly" }, // 2
-  { name: "Side Character", article: "a ", line: "Strong supporting role energy.", mood: "happy" }, // 3
-  { name: "Background Extra", article: "a ", line: "You'd blend into any crowd scene.", mood: "idle" }, // 4
-  { name: "NPC", article: "an ", line: "Default settings. No notes.", mood: "npc" }, // 5
+  { name: "Final Boss", article: "the ", line: "Nobody is ready for you." }, // 0 with the crowd
+  { name: "Main Character", article: "the ", line: "The camera follows you." }, // 1
+  { name: "Plot Twist", article: "a ", line: "Nobody saw your answers coming." }, // 2
+  { name: "Side Character", article: "a ", line: "Strong supporting role energy." }, // 3
+  { name: "Background Extra", article: "a ", line: "You’d blend into any crowd scene." }, // 4
+  { name: "NPC", article: "an ", line: "Default settings. No notes." }, // 5
 ];
 
 export function tierFor(withCrowd: number): Tier {
@@ -88,27 +83,28 @@ export function modeAnswer(counts: Counts): string | null {
   return best;
 }
 
-/** Headline + one-liner for the reveal screen. */
+/**
+ * The sentence under the reveal. The bands already show the numbers,
+ * so this says what they mean instead of repeating them.
+ */
 export function revealCopy(q: Question, r: AnswerResult): { headline: string; sub: string } {
-  if (r.total <= 1) return { headline: "First drop!", sub: "Nobody else has answered yet. Check back later." };
-  const label = answerLabel(q, r.answer);
+  if (r.total <= 1) return { headline: "First answer of the day.", sub: "Check back later as the crowd shows up." };
 
   if (q.kind === "slider") {
     const mode = modeAnswer(r.counts);
-    const modeText = mode !== null ? answerLabel(q, mode) : label;
-    if (r.isTop) return { headline: `${r.pct}% said ${label}`, sub: "That's the most common answer." };
+    const modeText = mode !== null ? answerLabel(q, mode) : answerLabel(q, r.answer);
+    if (r.isTop) return { headline: "Right in the middle of everyone.", sub: "That’s the most common answer." };
     const { below, above } = percentiles(r);
     const words = q.compare ?? { more: "said more than", less: "said less than" };
-    const line = below >= above ? `You ${words.more} ${below}% of people` : `You ${words.less} ${above}% of people`;
-    return { headline: line, sub: `Most common: ${modeText}. ${r.pct}% said the same as you.` };
+    const line = below >= above ? `You ${words.more} ${below}% of people.` : `You ${words.less} ${above}% of people.`;
+    return { headline: line, sub: `Most common: ${modeText}.` };
   }
 
-  const said = label.length <= 14 ? `said “${label}”` : "said the same";
-  if (r.isTop && r.pct >= 50) return { headline: `${r.pct}% ${said}`, sub: "You're with the majority." };
-  if (r.isTop) return { headline: `${r.pct}% ${said}`, sub: "The most common answer, barely." };
-  if (r.pct >= 25) return { headline: `${r.pct}% ${said}`, sub: "Not the majority, but plenty of company." };
-  if (r.pct >= 10) return { headline: `Only ${r.pct}% ${said}`, sub: "You're in the minority on this one." };
-  return { headline: `Only ${r.pct}% 💀`, sub: "Rare. Hardly anyone else said this." };
+  if (r.isTop && r.pct >= 50) return { headline: "You’re with the majority.", sub: "" };
+  if (r.isTop) return { headline: "The most common answer, barely.", sub: "" };
+  if (r.pct >= 25) return { headline: "Not the majority, but plenty of company.", sub: "" };
+  if (r.pct >= 10) return { headline: "You’re in the minority on this one.", sub: "" };
+  return { headline: "Rare. Hardly anyone said this.", sub: "" };
 }
 
 /** Below this many votes, the reveal shows an "early results" note. */

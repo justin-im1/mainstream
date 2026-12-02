@@ -1,8 +1,15 @@
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import RevealView from "@/components/RevealView";
+import Page from "@/components/Page";
 import { getRound, QUESTIONS_PER_ROUND } from "@/lib/questions";
 import { currentPhase } from "@/lib/schedule";
+import type { Metadata } from "next";
+
+export async function generateMetadata({ params }: { params: Promise<{ q: string }> }): Promise<Metadata> {
+  const { q } = await params;
+  return { title: `Answer ${q}` };
+}
 
 export default async function RevealPage({ params }: { params: Promise<{ q: string }> }) {
   const { q } = await params;
@@ -14,5 +21,9 @@ export default async function RevealPage({ params }: { params: Promise<{ q: stri
   if (phase.phase !== "live") redirect("/");
 
   const question = getRound(phase.round)![n - 1];
-  return <RevealView round={phase.round} number={n} question={question} />;
+  return (
+    <Page>
+      <RevealView round={phase.round} number={n} question={question} />
+    </Page>
+  );
 }

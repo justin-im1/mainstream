@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import SeedView from "@/components/SeedView";
+import Page from "@/components/Page";
 import { ROUNDS } from "@/lib/questions";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
@@ -15,9 +16,13 @@ export default async function SeedPage({
   if (!ok) {
     return (
       <div className="flex-1 grid place-items-center text-center">
-        <p className="text-xl font-black">This link isn&apos;t valid.</p>
+        <p className="text-xl font-black">This link isn’t valid.</p>
       </div>
     );
   }
-  return <SeedView seedKey={key!} rounds={ROUNDS} />;
+  return (
+    <Page>
+      <SeedView seedKey={key!} rounds={ROUNDS} />
+    </Page>
+  );
 }

@@ -1,5 +1,6 @@
 import { answerLabel, getRound, whoPhrase } from "./questions";
-import { answerEmoji, tierFor, type AnswerResult, type Tier } from "./scoring";
+import { tierFor, type AnswerResult, type Tier } from "./scoring";
+import { squares } from "./groups";
 import { APP_NAME } from "./brand";
 import type { RoundProgress } from "./client-store";
 
@@ -17,14 +18,13 @@ export type RoundSummary = {
   round: number;
   answered: AnsweredItem[];
   complete: boolean;
-  emojis: string;
   /** Your least common answer: the headline of the results screen */
   rarest: AnsweredItem | null;
   /** Your most common answer */
   commonest: AnsweredItem | null;
   /** How many answers were the most common one */
   withCrowd: number;
-  /** The round's fun label */
+  /** The round’s fun label */
   tier: Tier;
 };
 
@@ -49,7 +49,6 @@ export function summarize(round: number, progress: RoundProgress): RoundSummary 
     round,
     answered,
     complete: answered.length === qs.length && qs.length > 0,
-    emojis: answered.map((a) => answerEmoji(a.result)).join(""),
     rarest,
     commonest,
     withCrowd: answered.filter((a) => a.result.isTop).length,
@@ -62,12 +61,19 @@ export function toYou(who: string): string {
   return who.replace(/\btheir\b/g, "your").replace(/\bthey\b/g, "you");
 }
 
-/** "I'm in the 4% who sleep with socks on" */
+/** "I’m in the 4% who sleep with socks on" */
 export function rareLine(item: AnsweredItem): string {
-  return `I'm in the ${item.result.pct}% who ${item.who}`;
+  return `I’m in the ${item.result.pct}% who ${item.who}`;
 }
 
+/**
+ * Mainstream No. 2: I’m a Plot Twist
+ * 🟧🟧🟧🟧🟧🟧⬛⬛⬛⬛
+ * …one row per question: orange is the share of people who answered like you
+ * I’m in the 8% who slept 5 hrs last night
+ */
 export function shareText(s: RoundSummary, url: string): string {
+  const rows = s.answered.map((a) => squares(a.result.pct)).join("\n");
   const fact = s.rarest ? `\n${rareLine(s.rarest)}` : "";
-  return `${APP_NAME} #${s.round}: I'm ${s.tier.article}${s.tier.name}\n${s.emojis}${fact}\n${url}`;
+  return `${APP_NAME} Day ${s.round}: I’m ${s.tier.article}${s.tier.name}\n${rows}${fact}\n${url}`;
 }

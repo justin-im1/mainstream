@@ -37,12 +37,12 @@ function SeedQuestion({
   }
 
   return (
-    <div className={`card !rounded-[1.25rem] p-4 ${done ? "opacity-60" : ""}`}>
+    <div className={`border-t hairline py-5 ${done ? "opacity-50" : ""}`}>
       <p className="font-semibold">
         <span aria-hidden>{q.emoji}</span> {q.prompt}
       </p>
       {done ? (
-        <p className="hand mt-1 text-lg text-accent">✓ {answerLabel(q, done)}</p>
+        <p className="mt-1 text-[15px] text-accent">✓ {answerLabel(q, done)}</p>
       ) : q.kind === "slider" ? (
         <div className="mt-3 flex items-center gap-3">
           <input
@@ -71,7 +71,7 @@ function SeedQuestion({
               key={o}
               disabled={busy}
               onClick={() => vote(o)}
-              className="option btn !rounded-full px-4 py-2 text-[15px]"
+              className="btn btn-ghost px-4 py-2 text-[15px]"
             >
               {o}
             </RippleButton>
@@ -108,8 +108,8 @@ export default function SeedView({ seedKey, rounds }: { seedKey: string; rounds:
 
   return (
     <div className="flex-1 flex flex-col">
-      <h1 className="display mt-6 text-[3.2rem]">Early <span className="italic">access</span></h1>
-      <p className="hand text-xl text-accent -rotate-1">you&apos;re one of the first dots in the crowd</p>
+      <h1 className="display mt-6 text-[3rem]">Early access</h1>
+      <p className="mt-2 text-[17px] text-ink/55">You’re one of the first dots in the crowd.</p>
       <p className="mt-3 text-ink/65">
         Thanks for helping launch {APP_NAME}! Answer honestly. Your answers become the starting numbers everyone
         else plays against. Please keep the questions secret.
@@ -121,7 +121,7 @@ export default function SeedView({ seedKey, rounds }: { seedKey: string; rounds:
       {rounds.map((qs, i) => (
         <section key={i} className="mt-6">
           <h2 className="mb-3 eyebrow text-ink/45">Round #{i + 1}</h2>
-          <div className="space-y-3">
+          <div>
             {qs.map((q) => (
               <SeedQuestion key={q.id} q={q} seedKey={seedKey} done={done[q.id]} onDone={markDone} />
             ))}

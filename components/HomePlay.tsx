@@ -4,13 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Countdown from "./Countdown";
-import HomeCrowd from "./HomeCrowd";
 import HowToPlay from "./HowToPlay";
-import MiniCrowd from "./MiniCrowd";
+import Stripes from "./Stripes";
+import { fitStyle } from "@/lib/fit";
 import RippleButton from "./RippleButton";
 import { getProgress } from "@/lib/client-store";
 import { summarize, type RoundSummary } from "@/lib/round-summary";
 import { streak as getStreak } from "@/lib/streak";
+import { useCountUp } from "@/lib/useCountUp";
 
 const HOWTO_KEY = "ms:seen-howto";
 
@@ -29,7 +30,7 @@ export default function HomePlay({
   round: number;
   questionIds: string[];
   players: number;
-  /** Teaser from yesterday's final results, or null on day one */
+  /** Teaser from yesterday’s final results, or null on day one */
   yesterday: string | null;
 }) {
   const router = useRouter();
@@ -55,94 +56,86 @@ export default function HomePlay({
   }
 
   const done = state.kind === "done" ? state.summary : null;
+  // tick up the last few percent, so it reads as live rather than counting from zero
+  const count = useCountUp(players, 1400, 200, Math.floor(players * 0.94));
 
   return (
     <>
-      <div className="mt-8">
-        <HomeCrowd mood={done ? done.tier.mood : "idle"} note={state.kind === "fresh"} />
-      </div>
-
-      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-        <span className="inline-flex items-center gap-2 text-ink/70">
-          <span className="ms-pulse h-2 w-2 rounded-full bg-accent" />
-          {players > 0 ? (
-            <span>
-              <b className="font-semibold text-ink tabular-nums">{players.toLocaleString()}</b>{" "}
-              {players === 1 ? "person" : "people"} played today
-            </span>
-          ) : (
-            <span>Be the first to play today</span>
-          )}
-        </span>
-        {streak >= 2 && (
-          <span className="inline-flex items-center gap-1.5 font-semibold text-ink/70">
-            <span className="h-2 w-2 rounded-full bg-ink" />
-            {streak}-day streak
-          </span>
-        )}
-      </div>
-
       {done ? (
-        <div className="ms-rise mt-6">
-          <div className="card p-6">
-            <p className="eyebrow text-ink/45">Today you&apos;re {done.tier.article.trim()}</p>
-            <p className="display text-[3.1rem] mt-2">{done.tier.name}</p>
-            <p className="mt-2 text-ink/60">{done.tier.line}</p>
-            <div className="mt-5 flex justify-between">
-              {done.answered.map((a) => (
-                <MiniCrowd key={a.questionId} result={a.result} size={46} />
-              ))}
-            </div>
+        <section className="ms-rise flex-1 flex flex-col justify-center py-10">
+          <p className="text-[15px] text-ink/55">Today you’re {done.tier.article.trim()}</p>
+          <p className="mega fit uppercase mt-2" style={fitStyle(done.tier.name, "4.6rem")}>{done.tier.name}</p>
+          <div className="mt-8">
+            <Stripes rows={done.answered} rowHeight={22} gap={7} animate />
           </div>
-          <div className="mt-5 grid grid-cols-2 gap-3">
-            <RippleButton onClick={() => router.push("/results")} className="btn btn-ink py-4 text-[17px]">
-              Your results
-            </RippleButton>
-            <RippleButton onClick={() => router.push("/share")} className="btn btn-accent py-4 text-[17px]">
-              Share
-            </RippleButton>
-          </div>
-          <p className="mt-5 text-center text-sm text-ink/55">
-            New questions in <Countdown className="font-semibold text-ink" />
-          </p>
-        </div>
+        </section>
       ) : (
-        <div className="ms-rise mt-6" style={{ animationDelay: "120ms" }}>
-          <RippleButton
-            onClick={start}
-            disabled={state.kind === "loading"}
-            className="btn btn-accent w-full py-[1.15rem] text-xl"
-          >
-            {state.kind === "partway" ? `Keep going · Question ${state.next}` : "Play today's five"}
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </RippleButton>
-          <p className="mt-3 text-center text-sm text-ink/55">Answer honestly. See where you land.</p>
-        </div>
+        <section className="flex-1 flex flex-col justify-center py-[min(2.5rem,3dvh)]">
+          <p className="flex items-center gap-2 text-[13px] text-ink/50">
+            <span className="ms-pulse h-1.5 w-1.5 rounded-full bg-accent" />
+            Live today
+          </p>
+          {players > 0 ? (
+            <>
+              <p className="mega text-[min(8.5rem,16dvh)] mt-3 tabular-nums" aria-label={`${players.toLocaleString()} people`}>
+                {count.toLocaleString()}
+              </p>
+              <p className="mt-4 text-[17px] text-ink/55">
+                {players === 1 ? "person has" : "people have"} answered so far{streak >= 2 ? ` · you’re on a ${streak}-day streak` : ""}.
+              </p>
+            </>
+          ) : (
+            <p className="display text-[2.4rem] leading-[1.02] mt-3 text-balance">Nobody has answered yet. Be the first.</p>
+          )}
+
+          {yesterday && (
+            <Link href="/yesterday" className="group mt-[min(2.5rem,4dvh)] flex items-end justify-between gap-4 border-t hairline pt-4">
+              <span className="min-w-0">
+                <span className="block text-[13px] text-ink/50">Yesterday’s biggest result</span>
+                <span className="display block text-[1.55rem] leading-[1.08] mt-1.5 text-balance">{yesterday}.</span>
+              </span>
+              <span aria-hidden className="pb-1 text-ink/35 group-hover:text-ink group-hover:translate-x-0.5 transition">→</span>
+            </Link>
+          )}
+        </section>
       )}
 
-      {yesterday && (
-        <Link href="/yesterday" className="group card mt-6 flex items-center gap-3 px-5 py-4 hover:shadow-lg transition">
-          <span className="flex-1 min-w-0">
-            <span className="eyebrow text-accent block">Yesterday&apos;s results</span>
-            <span className="display block text-[1.45rem] leading-tight mt-1">{yesterday}</span>
-          </span>
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-ink/40 group-hover:translate-x-0.5 transition" aria-hidden>
-            <path d="M5 12h14M13 6l6 6-6 6" />
-          </svg>
-        </Link>
-      )}
-
-      <div className="mt-auto pt-8 flex justify-center">
-        <button onClick={() => setHowto("info")} className="btn btn-ghost px-5 py-2.5 text-sm">
-          How it works
-        </button>
+      <div className="action-bar">
+        {done ? (
+          <>
+            <RippleButton onClick={() => router.push("/results")} className="btn btn-ink w-full py-[1.1rem] text-[17px]">
+              See your results
+            </RippleButton>
+            <p className="mt-4 flex justify-between text-[13px] text-ink/50">
+              <button onClick={() => router.push("/share")} className="link">
+                Share
+              </button>
+              <span>
+                New questions in <Countdown className="text-ink" />
+              </span>
+            </p>
+          </>
+        ) : (
+          <>
+            <RippleButton
+              onClick={start}
+              disabled={state.kind === "loading"}
+              className="btn btn-ink w-full py-[1.1rem] text-[17px]"
+            >
+              {state.kind === "partway" ? `Continue · question ${state.next} of 5` : "Play today’s five"}
+            </RippleButton>
+            <p className="mt-4 text-center text-[13px]">
+              <button onClick={() => setHowto("info")} className="link">
+                How it works
+              </button>
+            </p>
+          </>
+        )}
       </div>
 
       <HowToPlay
         open={howto !== null}
-        cta={howto === "start" ? "Let's go" : "Got it"}
+        cta={howto === "start" ? "Start" : "Got it"}
         onClose={() => {
           const wasStart = howto === "start";
           localStorage.setItem(HOWTO_KEY, "1");

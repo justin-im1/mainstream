@@ -2,11 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import CrowdReveal, { GroupLegend } from "./CrowdReveal";
+import Bands from "./Bands";
 import ProgressDots from "./ProgressDots";
 import RippleButton from "./RippleButton";
 import { getProgress } from "@/lib/client-store";
-import { answerLabel, QUESTIONS_PER_ROUND, type Question } from "@/lib/questions";
+import { QUESTIONS_PER_ROUND, type Question } from "@/lib/questions";
 import { EARLY_RESULTS_THRESHOLD, levelFor, revealCopy, type AnswerResult } from "@/lib/scoring";
 
 export default function RevealView({
@@ -51,56 +51,41 @@ export default function RevealView({
   if (!result) return <div className="flex-1" />;
 
   const copy = revealCopy(question, result);
-  const level = levelFor(result);
+  const rare = levelFor(result).key === "rare";
 
   return (
     <div className="flex-1 flex flex-col">
       <ProgressDots current={number} done />
 
+      <h2 className="mt-6 text-[17px] leading-snug text-ink/55 text-balance">{question.prompt}</h2>
+
       <div className="mt-6">
-        <h2 className="display text-[1.9rem] text-balance">
-          <span aria-hidden className="mr-2 font-sans text-[1.6rem]">
-            {question.emoji}
-          </span>
-          {question.prompt}
-        </h2>
-        <p className="mt-1.5 text-ink/55">
-          You said <span className="font-semibold text-accent">{answerLabel(question, result.answer)}</span>
+        <Bands question={question} result={result} onDone={() => setDone(true)} />
+        <p className={`mt-3 text-[12px] text-ink/40 transition-opacity duration-500 ${done ? "opacity-100" : "opacity-0"}`}>
+          {result.total.toLocaleString()} {result.total === 1 ? "answer" : "answers"} so far
         </p>
       </div>
 
-      <div className="mt-6 mx-auto w-full" style={{ maxWidth: "min(100%, calc(46dvh / 0.92))" }}>
-        <CrowdReveal question={question} result={result} onDone={() => setDone(true)} />
+      <div
+        ref={verdictRef}
+        className={`mt-8 transition-all duration-700 ${done ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"} ${
+          done && rare ? "ms-shake" : ""
+        }`}
+      >
+        <p className={`display text-balance leading-[0.98] ${copy.headline.length > 30 ? "text-[2rem]" : "text-[2.35rem]"}`}>
+          {copy.headline}
+        </p>
+        {copy.sub && <p className="mt-3 text-[17px] text-ink/60 text-pretty">{copy.sub}</p>}
+        {result.total < EARLY_RESULTS_THRESHOLD && (
+          <p className="mt-2 text-[13px] text-ink/45">
+            Early results: only {result.total} {result.total === 1 ? "person has" : "people have"} answered so far.
+          </p>
+        )}
       </div>
 
-      <div className={`transition-all duration-700 ${done ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"}`}>
-        <div ref={verdictRef} className={`mt-10 ${done && level.key === "rare" ? "ms-shake" : ""}`}>
-          <p className={`display text-balance ${copy.headline.length > 20 ? "text-[2.3rem]" : "text-[2.9rem]"}`}>
-            {copy.headline}
-          </p>
-          <p className="mt-2 text-[17px] text-ink/65">{copy.sub}</p>
-        </div>
-
-        <div className="mt-5 flex items-center justify-between">
-          <span className="inline-flex items-center gap-2 rounded-full bg-ink text-paper px-3.5 py-1.5 text-sm font-semibold">
-            <span aria-hidden>{level.emoji}</span> {level.name}
-          </span>
-          <span className="text-sm text-ink/50 tabular-nums">
-            {result.total < EARLY_RESULTS_THRESHOLD
-              ? `Early results · ${result.total} ${result.total === 1 ? "person" : "people"}`
-              : `Live · ${result.total.toLocaleString()} answers`}
-          </span>
-        </div>
-
-        <div className="mt-8">
-          <GroupLegend question={question} result={result} />
-        </div>
-
-        <RippleButton onClick={() => router.push(nextHref)} className="btn btn-ink mt-9 w-full py-[1.1rem] text-lg">
-          {isLast ? "See your results" : "Next question"}
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <path d="M5 12h14M13 6l6 6-6 6" />
-          </svg>
+      <div className={`action-bar transition-opacity duration-500 ${done ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
+        <RippleButton onClick={() => router.push(nextHref)} className="btn btn-ink w-full py-[1.1rem] text-[17px]">
+          {isLast ? "See who you are" : "Next question"}
         </RippleButton>
       </div>
     </div>

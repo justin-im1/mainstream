@@ -8,13 +8,6 @@ import { castVote, getProgress, saveAnswer } from "@/lib/client-store";
 import { answerLabel, formatTime, QUESTIONS_PER_ROUND, type Question } from "@/lib/questions";
 import { compareAnswer } from "@/lib/scoring";
 
-const HINTS = [
-  "be honest. no right answers.",
-  "nobody's judging (much)",
-  "just tell the truth",
-  "quick, don't overthink it",
-  "last one!",
-];
 
 export default function QuestionView({
   round,
@@ -44,7 +37,8 @@ export default function QuestionView({
     setPicked(answer);
     setError(null);
     try {
-      const res = await castVote(question.id, answer);
+      // let the orange fill finish before moving on, so the tap gets its moment
+      const [res] = await Promise.all([castVote(question.id, answer), new Promise((r) => setTimeout(r, 480))]);
       saveAnswer(round, question.id, compareAnswer(res.answer, res.counts));
       router.push(revealHref);
     } catch (e) {
@@ -57,22 +51,15 @@ export default function QuestionView({
     <div className="flex-1 flex flex-col">
       <ProgressDots current={number} />
 
-      <div key={question.id} className="mt-8 flex items-end justify-between gap-3">
-        <p className="eyebrow text-ink/45">
-          Question {number} of {QUESTIONS_PER_ROUND}
-        </p>
-        <span className="ms-pop text-[2.6rem] leading-none -mb-1" aria-hidden>
-          {question.emoji}
-        </span>
-      </div>
-
-      <h2 className="ms-rise display mt-3 text-[2.9rem] text-balance" style={{ animationDelay: "60ms" }}>
+      <p key={`n-${question.id}`} className="ms-rise mt-10 text-[13px] text-ink/45 tabular-nums">
+        Question {number} of {QUESTIONS_PER_ROUND}
+      </p>
+      <h2 key={question.id} className="ms-rise display mt-3 text-[2.6rem] leading-[1.02] text-balance" style={{ animationDelay: "40ms" }}>
         {question.prompt}
       </h2>
-      <p className="hand mt-2 mb-8 text-lg text-accent -rotate-1">{HINTS[number - 1]}</p>
 
       {question.kind === "slider" ? (
-        <div className="ms-rise flex-1 flex flex-col" style={{ animationDelay: "120ms" }}>
+        <div className="ms-rise mt-auto pt-10 flex flex-col" style={{ animationDelay: "100ms" }}>
           <SliderValue question={question} value={slider} />
           <input
             type="range"
@@ -88,48 +75,23 @@ export default function QuestionView({
             aria-label={question.prompt}
             aria-valuetext={answerLabel(question, String(slider))}
           />
-          <div className="flex justify-between text-xs font-semibold text-ink/45 -mt-1">
+          <div className="flex justify-between text-[13px] text-ink/45 -mt-1">
             <span>{answerLabel(question, String(question.min))}</span>
             <span>{answerLabel(question, String(question.max))}</span>
           </div>
-          <RippleButton
-            onClick={() => submit(String(slider))}
-            disabled={!!picked}
-            data-pressed={picked ? "true" : undefined}
-            className="btn btn-ink mt-auto w-full py-[1.1rem] text-lg"
-          >
-            {picked ? "Adding you to the crowd…" : "Lock it in"}
-          </RippleButton>
-        </div>
-      ) : question.kind === "binary" ? (
-        <div className="relative grid grid-cols-2 gap-3">
-          {question.options.map((opt, i) => {
-            const isPicked = picked === opt;
-            return (
-              <RippleButton
-                key={opt}
-                onClick={() => submit(opt)}
-                disabled={!!picked}
-                data-pressed={isPicked ? "true" : undefined}
-                style={{ animationDelay: `${120 + i * 80}ms` }}
-                className={`ms-rise option btn !rounded-[1.6rem] min-h-44 px-4 py-6 text-[1.25rem] leading-tight text-balance ${
-                  picked && !isPicked ? "opacity-35" : ""
-                }`}
-              >
-                {opt}
-              </RippleButton>
-            );
-          })}
-          <span
-            className="ms-pop pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 grid place-items-center h-11 w-11 rounded-full bg-paper display italic text-xl text-ink/70"
-            style={{ animationDelay: "320ms" }}
-            aria-hidden
-          >
-            or
-          </span>
+          <div className="action-bar !mt-6">
+            <RippleButton
+              onClick={() => submit(String(slider))}
+              disabled={!!picked}
+              data-pressed={picked ? "true" : undefined}
+              className="btn btn-ink w-full py-[1.1rem] text-[17px]"
+            >
+              {picked ? "Adding you to the crowd…" : "Lock it in"}
+            </RippleButton>
+          </div>
         </div>
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="mt-auto pt-10 pb-2">
           {question.options.map((opt, i) => {
             const isPicked = picked === opt;
             return (
@@ -138,17 +100,15 @@ export default function QuestionView({
                 onClick={() => submit(opt)}
                 disabled={!!picked}
                 data-pressed={isPicked ? "true" : undefined}
-                style={{ animationDelay: `${120 + i * 70}ms` }}
-                className={`ms-rise option btn !justify-between w-full !rounded-[1.25rem] pl-6 pr-5 py-[1.1rem] text-[1.15rem] ${
-                  picked && !isPicked ? "opacity-35" : ""
+                ripple={false}
+                style={{ animationDelay: `${100 + i * 60}ms` }}
+                className={`ms-rise choice ${question.kind === "binary" ? "py-6 text-[1.6rem]" : "text-[1.3rem]"} font-[550] tracking-[-0.025em] ${
+                  picked && !isPicked ? "opacity-30" : ""
                 }`}
               >
                 <span>{opt}</span>
-                <span
-                  aria-hidden
-                  className={`h-5 w-5 rounded-full grid place-items-center ${isPicked ? "bg-white" : "ring-[1.5px] ring-inset ring-ink/20"}`}
-                >
-                  {isPicked && <span className="h-2 w-2 rounded-full bg-accent" />}
+                <span className="mark" aria-hidden>
+                  You
                 </span>
               </RippleButton>
             );
@@ -157,7 +117,7 @@ export default function QuestionView({
       )}
 
       {error && (
-        <p role="alert" className="mt-6 rounded-2xl bg-ink text-paper px-4 py-3 text-center font-semibold">
+        <p role="alert" className="mt-4 text-[15px] text-ink">
           {error}
         </p>
       )}
@@ -170,24 +130,24 @@ function SliderValue({ question, value }: { question: Extract<Question, { kind: 
     (value === question.max && question.maxLabel) || (value === question.min && question.minLabel) || null;
   if (edge) {
     return (
-      <div className="text-center h-[6.5rem] flex items-center justify-center">
-        <span className="display text-[3.6rem] text-ink">{edge}</span>
+      <div className="h-[7.5rem] flex items-end">
+        <span className="mega uppercase text-[5.5rem] text-ink">{edge}</span>
       </div>
     );
   }
   if (question.format === "time") {
     const t = formatTime(value);
     return (
-      <div className="text-center h-[6.5rem] flex items-center justify-center">
-        <span className="display text-[7rem] tabular-nums text-ink">{t.time}</span>
-        <span className="display italic text-4xl text-ink/45 ml-2 self-end mb-3">{t.ampm}</span>
+      <div className="h-[7.5rem] flex items-end">
+        <span className="mega text-[8.5rem] text-ink">{t.time}</span>
+        <span className="ml-3 mb-2 text-[1.25rem] font-semibold text-ink/40">{t.ampm}</span>
       </div>
     );
   }
   return (
-    <div className="text-center h-[6.5rem] flex items-center justify-center">
-      <span className="display text-[7rem] tabular-nums text-ink">{value}</span>
-      {question.unit && <span className="display italic text-4xl text-ink/45 ml-2 self-end mb-3">{question.unit}</span>}
+    <div className="h-[7.5rem] flex items-end">
+      <span className="mega text-[8.5rem] text-ink">{value}</span>
+      {question.unit && <span className="ml-3 mb-2 text-[1.25rem] font-semibold text-ink/40">{question.unit}</span>}
     </div>
   );
 }
