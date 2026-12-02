@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "mainstream-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--", "-p", "3100"],
+      "port": 3100
+    },
+    {
+      "name": "mainstream-dev-live-today",
+      "runtimeExecutable": "env",
+      "runtimeArgs": ["NEXT_PUBLIC_LAUNCH_DATE=2026-12-01", "npx", "next", "dev", "-p", "3101"],
+      "port": 3101
+    }
+  ]
+}
