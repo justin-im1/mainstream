@@ -21,6 +21,11 @@ body {
   min-height: 100%;
 }
 
+/* Solid fallback so overscroll / tall pages never flash a blank color */
+html {
+  background-color: #0d3f7f;
+}
+
 body {
   color: var(--color-foam);
   background:
