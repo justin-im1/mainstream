@@ -1,13 +1,19 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-deep: #0a1a4a;
-  --color-ocean: #0f3d8a;
-  --color-teal: #0e9aa7;
-  --color-foam: #e6fbff;
-  --color-coral: #ff6f61;
-  --color-coral-soft: #ff9a8f;
-  --font-sans: var(--font-nunito);
+  --color-ink: #081536;
+  --color-abyss: #0a1b4d;
+  --color-deep: #0e2e73;
+  --color-sea: #13599e;
+  --color-teal: #11a3a0;
+  --color-foam: #f5efe0;
+  --color-foam-2: #ddd2b8;
+  --color-coral: #ff5d4a;
+  --color-coral-ledge: #b8362a;
+  --color-coral-soft: #ff9a8a;
+  --color-sun: #ffc845;
+  --font-sans: var(--font-bricolage);
+  --font-hand: var(--font-gochi);
 }
 
 html,
@@ -16,16 +22,99 @@ body {
 }
 
 body {
-  color: #fff;
-  background: linear-gradient(170deg, #0a1a4a 0%, #0f3d8a 45%, #0e9aa7 100%) fixed;
-  font-family: var(--font-nunito), ui-rounded, system-ui, sans-serif;
+  color: var(--color-foam);
+  background:
+    radial-gradient(120% 60% at 50% -10%, #17418f 0%, transparent 60%),
+    linear-gradient(180deg, #0a1b4d 0%, #0d2a6a 40%, #0f4a8a 75%, #0f6f93 100%);
+  background-attachment: fixed;
+  font-family: var(--font-bricolage), system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
 }
 
-/* Tap ripple (see components/RippleButton.tsx) */
+/* Paper grain over everything (very subtle) */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* ── Type ─────────────────────────────────────────────── */
+.display {
+  font-family: var(--font-bricolage);
+  font-weight: 800;
+  font-stretch: 75%;
+  font-variation-settings: "opsz" 96;
+  letter-spacing: -0.02em;
+  line-height: 0.92;
+}
+.hand {
+  font-family: var(--font-gochi), cursive;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* ── Chunky buttons (they physically press down) ────── */
+.btn {
+  --ledge: var(--color-coral-ledge);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  font-weight: 800;
+  font-stretch: 90%;
+  box-shadow: 0 6px 0 var(--ledge), 0 16px 26px -12px rgba(0, 0, 0, 0.55);
+  transform: translateY(0);
+  transition: transform 90ms ease, box-shadow 90ms ease, background-color 150ms, color 150ms;
+  user-select: none;
+  touch-action: manipulation;
+}
+.btn:active:not(:disabled),
+.btn[data-pressed="true"] {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 var(--ledge), 0 4px 10px -6px rgba(0, 0, 0, 0.5);
+}
+.btn:disabled {
+  cursor: default;
+}
+.btn-coral {
+  background: var(--color-coral);
+  color: #fff8ef;
+  --ledge: var(--color-coral-ledge);
+}
+.btn-foam {
+  background: var(--color-foam);
+  color: var(--color-ink);
+  --ledge: var(--color-foam-2);
+}
+.btn-ink {
+  background: var(--color-ink);
+  color: var(--color-foam);
+  --ledge: #000a22;
+}
+
+/* Sticker look: thick ink outline + hard shadow */
+.sticker {
+  border: 3px solid var(--color-ink);
+  box-shadow: 4px 5px 0 var(--color-ink);
+}
+
+/* ── Animations ───────────────────────────────────────── */
 @keyframes ms-ripple {
-  from { transform: translate(-50%, -50%) scale(0); opacity: 0.55; }
+  from { transform: translate(-50%, -50%) scale(0); opacity: 0.45; }
   to   { transform: translate(-50%, -50%) scale(1); opacity: 0; }
 }
 .ms-ripple {
@@ -36,37 +125,124 @@ body {
   animation: ms-ripple 600ms ease-out forwards;
 }
 
-/* Flowing water lines */
-@keyframes ms-flow {
-  to { stroke-dashoffset: -200; }
-}
-.ms-flow {
-  animation: ms-flow 3s linear infinite;
-}
-.ms-flow-slow {
-  animation: ms-flow 6s linear infinite;
-}
+@keyframes ms-flow { to { stroke-dashoffset: -200; } }
+.ms-flow { animation: ms-flow 3.2s linear infinite; }
+.ms-flow-slow { animation: ms-flow 7s linear infinite; }
 
-/* Gentle bob */
 @keyframes ms-bob {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-6px); }
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50%      { transform: translateY(-8px) rotate(2deg); }
 }
-.ms-bob {
-  animation: ms-bob 3s ease-in-out infinite;
-}
+.ms-bob { animation: ms-bob 3.2s ease-in-out infinite; }
 
-/* Content entrance */
+@keyframes ms-letter {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-0.08em); }
+}
+.ms-letter { display: inline-block; animation: ms-letter 2.6s ease-in-out infinite; }
+
 @keyframes ms-rise {
-  from { opacity: 0; transform: translateY(14px); }
+  from { opacity: 0; transform: translateY(16px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-.ms-rise {
-  animation: ms-rise 500ms cubic-bezier(.2,.8,.2,1) both;
+.ms-rise { animation: ms-rise 520ms cubic-bezier(.2,.9,.25,1) both; }
+
+@keyframes ms-pop {
+  0%   { opacity: 0; transform: scale(0.4) rotate(var(--r, 0deg)); }
+  60%  { opacity: 1; transform: scale(1.12) rotate(var(--r, 0deg)); }
+  100% { opacity: 1; transform: scale(1) rotate(var(--r, 0deg)); }
+}
+.ms-pop { animation: ms-pop 520ms cubic-bezier(.3,1.4,.5,1) both; }
+
+@keyframes ms-shake {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  20% { transform: translateX(-6px) rotate(-4deg); }
+  40% { transform: translateX(6px) rotate(4deg); }
+  60% { transform: translateX(-4px) rotate(-2deg); }
+  80% { transform: translateX(3px) rotate(1deg); }
+}
+.ms-shake { animation: ms-shake 600ms ease-in-out both; }
+
+@keyframes ms-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+.ms-blink { transform-box: fill-box; transform-origin: center; animation: ms-blink 4.2s infinite; }
+
+@keyframes ms-wave-x {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+@keyframes ms-splash {
+  0%   { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(0.4); opacity: 0; }
+}
+.ms-splash { animation: ms-splash 900ms cubic-bezier(.2,.7,.4,1) forwards; }
+
+@keyframes ms-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(255, 93, 74, 0.7); }
+  100% { box-shadow: 0 0 0 10px rgba(255, 93, 74, 0); }
+}
+.ms-pulse { animation: ms-pulse 1.6s ease-out infinite; }
+
+@keyframes ms-draw { to { stroke-dashoffset: 0; } }
+
+/* Range slider: a stream with a drop for a thumb */
+.ms-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 56px;
+  background: transparent;
+  cursor: pointer;
+}
+.ms-range::-webkit-slider-runnable-track {
+  height: 18px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-coral) var(--fill, 50%), rgba(245, 239, 224, 0.18) var(--fill, 50%));
+  border: 3px solid var(--color-ink);
+}
+.ms-range::-moz-range-track {
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(245, 239, 224, 0.18);
+  border: 3px solid var(--color-ink);
+}
+.ms-range::-moz-range-progress {
+  height: 12px;
+  border-radius: 999px;
+  background: var(--color-coral);
+}
+.ms-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 44px;
+  height: 44px;
+  margin-top: -16px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: var(--color-foam);
+  border: 3px solid var(--color-ink);
+  box-shadow: 0 4px 0 var(--color-ink);
+}
+.ms-range::-moz-range-thumb {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--color-foam);
+  border: 3px solid var(--color-ink);
+  box-shadow: 0 4px 0 var(--color-ink);
+}
+.ms-range:focus-visible { outline: none; }
+.ms-range:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--color-sun); outline-offset: 2px; }
+
+:focus-visible {
+  outline: 3px solid var(--color-sun);
+  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ms-flow, .ms-flow-slow, .ms-bob, .ms-rise, .ms-ripple {
+  .ms-flow, .ms-flow-slow, .ms-bob, .ms-rise, .ms-ripple, .ms-letter, .ms-pop,
+  .ms-shake, .ms-blink, .ms-splash, .ms-pulse {
     animation: none !important;
   }
 }

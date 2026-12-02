@@ -26,6 +26,8 @@ openssl rand -hex 16
 ```bash
 npm run dev
 ```
+**No database yet?** That's fine: with no `SUPABASE_*` variables set, `npm run dev` uses made-up but realistic vote counts, so you can play every screen. This test mode never runs in production.
+
 Open http://localhost:3000. Before launch day, the home page shows "Round #1 drops soon". To play today's questions locally, run:
 ```bash
 NEXT_PUBLIC_LAUNCH_DATE=$(date +%F) npm run dev

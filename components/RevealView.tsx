@@ -1,13 +1,20 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Droplet, { moodFor } from "./Droplet";
 import ProgressDots from "./ProgressDots";
 import RippleButton from "./RippleButton";
 import SplitRiver, { StreamLegend } from "./SplitRiver";
 import { getProgress } from "@/lib/client-store";
 import { answerLabel, QUESTIONS_PER_ROUND, type Question } from "@/lib/questions";
-import { EARLY_RESULTS_THRESHOLD, revealMessage, type AnswerResult } from "@/lib/scoring";
+import { EARLY_RESULTS_THRESHOLD, revealCopy, TOP_BONUS, type AnswerResult } from "@/lib/scoring";
+
+const CONFETTI = Array.from({ length: 14 }, (_, i) => {
+  const a = (i / 14) * Math.PI * 2;
+  const d = 70 + (i % 3) * 30;
+  return { dx: Math.cos(a) * d, dy: Math.sin(a) * d - 30, c: ["#ff5d4a", "#f5efe0", "#ffc845", "#11a3a0"][i % 4] };
+});
 
 export default function RevealView({
   round,
@@ -21,6 +28,7 @@ export default function RevealView({
   const router = useRouter();
   const [result, setResult] = useState<AnswerResult | null>(null);
   const [done, setDone] = useState(false);
+  const verdictRef = useRef<HTMLDivElement>(null);
   const isLast = number >= QUESTIONS_PER_ROUND;
   const nextHref = isLast ? "/results" : `/play/${number + 1}`;
 
@@ -35,38 +43,100 @@ export default function RevealView({
     router.prefetch(nextHref);
   }, [round, question.id, number, nextHref, router]);
 
+  useEffect(() => {
+    if (!done) return;
+    const el = verdictRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.bottom > window.innerHeight - 16) {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollBy({ top: r.bottom - window.innerHeight + 96, behavior: reduce ? "auto" : "smooth" });
+    }
+  }, [done]);
+
   if (!result) return <div className="flex-1" />;
+
+  const mood = moodFor(result);
+  const copy = revealCopy(result, question.id);
 
   return (
     <div className="flex-1 flex flex-col">
-      <ProgressDots round={round} current={number} />
-      <h2 className="mt-6 text-xl font-extrabold text-foam/85 text-balance">{question.prompt}</h2>
-      <p className="mt-1 text-sm font-bold text-foam/60">
-        You said <span className="text-coral-soft">{answerLabel(question, result.answer)}</span>
-      </p>
+      <ProgressDots current={number} done />
 
-      <div className="mt-6">
+      <div className="mt-4 flex items-start gap-3">
+        <span className="text-3xl leading-none mt-0.5" aria-hidden>
+          {question.emoji}
+        </span>
+        <div>
+          <h2 className="display text-[1.6rem] text-foam/90 text-balance">{question.prompt}</h2>
+          <p className="hand mt-1 text-lg text-coral-soft -rotate-1">
+            you said &ldquo;{answerLabel(question, result.answer)}&rdquo;
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-6 px-1 mx-auto w-full" style={{ maxWidth: "min(100%, calc(46dvh * 360 / 432))" }}>
         <SplitRiver question={question} result={result} onDone={() => setDone(true)} />
       </div>
 
-      <div className={`transition-all duration-500 ${done ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"}`}>
-        <p className="mt-4 text-center text-2xl font-black text-balance">{revealMessage(result)}</p>
-        {result.total < EARLY_RESULTS_THRESHOLD && (
-          <p className="mt-1 text-center text-sm font-bold text-foam/60">
-            Early results: {result.total} {result.total === 1 ? "player" : "players"} so far
-          </p>
-        )}
-        <div className="mt-5">
+      <div className={`transition-all duration-500 ${done ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"}`}>
+        {/* Verdict card */}
+        <div ref={verdictRef} className="relative mt-5">
+          {done && result.isTop && (
+            <div className="pointer-events-none absolute left-14 top-10" aria-hidden>
+              {CONFETTI.map((c, i) => (
+                <span
+                  key={i}
+                  className="ms-splash absolute block h-2.5 w-2.5 rounded-full"
+                  style={{
+                    background: c.c,
+                    ["--dx" as string]: `${c.dx}px`,
+                    ["--dy" as string]: `${c.dy}px`,
+                    animationDuration: "1100ms",
+                  }}
+                />
+              ))}
+            </div>
+          )}
+          <div
+            className={`flex items-center gap-4 rounded-[1.75rem] bg-foam text-ink p-4 pr-5 sticker ${
+              done && mood === "shook" ? "ms-shake" : ""
+            }`}
+          >
+            <div className={done ? "ms-pop" : ""}>
+              <Droplet mood={mood} size={70} />
+            </div>
+            <div className="min-w-0">
+              <p className="display text-[2.5rem]">{copy.headline}</p>
+              <p className="font-bold text-ink/70 leading-snug mt-1">{copy.sub}</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-4 flex items-center justify-between">
+          <span className="rounded-full bg-sun text-ink px-3.5 py-1.5 font-extrabold tabular-nums sticker !border-2 !shadow-[2px_3px_0_#081536]">
+            +{result.score} pts
+          </span>
+          {result.isTop ? (
+            <span className="hand text-lg text-sun rotate-[-3deg]">#1 answer! +{TOP_BONUS} bonus</span>
+          ) : result.total < EARLY_RESULTS_THRESHOLD ? (
+            <span className="text-sm font-bold text-foam/60">
+              Early results · {result.total} {result.total === 1 ? "player" : "players"}
+            </span>
+          ) : (
+            <span className="text-sm font-bold text-foam/60 tabular-nums">{result.total.toLocaleString()} answers so far</span>
+          )}
+        </div>
+
+        <div className="mt-6">
           <StreamLegend question={question} result={result} />
         </div>
-        <p className="mt-4 text-center font-extrabold text-foam/80">
-          +{result.score} points{result.isTop && " · #1 answer bonus!"}
-        </p>
-        <RippleButton
-          onClick={() => router.push(nextHref)}
-          className="mt-5 w-full rounded-full bg-white text-ocean text-xl font-black py-4 active:scale-[0.98] transition"
-        >
-          {isLast ? "See your results →" : "Next question →"}
+
+        <RippleButton onClick={() => router.push(nextHref)} className="btn btn-foam mt-8 w-full py-4 text-xl">
+          {isLast ? "See your river" : "Next question"}
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
         </RippleButton>
       </div>
     </div>

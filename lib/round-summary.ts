@@ -1,10 +1,18 @@
-import { getRound } from "./questions";
+import { answerLabel, getRound } from "./questions";
 import { answerEmoji, titleFor, type AnswerResult, type Title } from "./scoring";
 import type { RoundProgress } from "./client-store";
 
+export type AnsweredItem = {
+  questionId: string;
+  prompt: string;
+  emoji: string;
+  label: string;
+  result: AnswerResult;
+};
+
 export type RoundSummary = {
   round: number;
-  answered: { questionId: string; prompt: string; result: AnswerResult }[];
+  answered: AnsweredItem[];
   complete: boolean;
   totalScore: number;
   emojis: string;
@@ -15,7 +23,13 @@ export function summarize(round: number, progress: RoundProgress): RoundSummary 
   const qs = getRound(round) ?? [];
   const answered = qs
     .filter((q) => progress[q.id])
-    .map((q) => ({ questionId: q.id, prompt: q.prompt, result: progress[q.id] }));
+    .map((q) => ({
+      questionId: q.id,
+      prompt: q.prompt,
+      emoji: q.emoji,
+      label: answerLabel(q, progress[q.id].answer),
+      result: progress[q.id],
+    }));
   const totalScore = answered.reduce((s, a) => s + a.result.score, 0);
   return {
     round,

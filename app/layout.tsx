@@ -1,13 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Nunito } from "next/font/google";
+import { Bricolage_Grotesque, Gochi_Hand } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import MuteToggle from "@/components/MuteToggle";
+import Water from "@/components/Water";
 import "./globals.css";
 
-const nunito = Nunito({
-  variable: "--font-nunito",
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
   subsets: ["latin"],
-  weight: ["400", "600", "700", "800", "900"],
+  axes: ["opsz", "wdth"],
+});
+
+const gochi = Gochi_Hand({
+  variable: "--font-gochi",
+  subsets: ["latin"],
+  weight: "400",
 });
 
 const siteUrl =
@@ -27,7 +34,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a1a4a",
+  themeColor: "#0a1b4d",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -35,10 +42,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${nunito.variable} h-full antialiased`}>
+    <html lang="en" className={`${bricolage.variable} ${gochi.variable} h-full antialiased`}>
       <body className="min-h-dvh flex flex-col">
+        <Water />
         <MuteToggle />
-        <main className="flex-1 flex flex-col w-full max-w-md mx-auto px-5 pb-10 pt-[max(1.25rem,env(safe-area-inset-top))]">
+        <main className="relative z-10 flex-1 flex flex-col w-full max-w-md mx-auto px-5 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
           {children}
         </main>
         <Analytics />

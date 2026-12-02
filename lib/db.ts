@@ -2,6 +2,7 @@
 // it uses the Supabase service-role key, which must stay secret.
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Counts } from "./scoring";
+import { isMockMode, mockCounts, mockPlayers } from "./mock";
 
 let client: SupabaseClient | null = null;
 
@@ -21,6 +22,7 @@ export function db(): SupabaseClient {
 
 /** Vote counts for several questions: { questionId: { answer: n } } */
 export async function getCounts(questionIds: string[]): Promise<Record<string, Counts>> {
+  if (isMockMode()) return Object.fromEntries(questionIds.map((id) => [id, mockCounts(id)]));
   const out: Record<string, Counts> = Object.fromEntries(questionIds.map((id) => [id, {}]));
   if (!isDbConfigured() || questionIds.length === 0) return out;
   const { data, error } = await db().rpc("question_counts", { qids: questionIds });
@@ -33,6 +35,7 @@ export async function getCounts(questionIds: string[]): Promise<Record<string, C
 
 /** Distinct players across a set of questions. Returns 0 if the DB isn't set up yet. */
 export async function getPlayerCount(questionIds: string[]): Promise<number> {
+  if (isMockMode()) return mockPlayers(questionIds);
   if (!isDbConfigured() || questionIds.length === 0) return 0;
   const { data, error } = await db().rpc("player_count", { qids: questionIds });
   if (error) {

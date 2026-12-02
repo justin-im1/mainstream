@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { DropletShape, moodFor } from "./Droplet";
 import { answerLabel, type Question } from "@/lib/questions";
 import type { AnswerResult } from "@/lib/scoring";
 import { playSplash } from "@/lib/sound";
@@ -51,7 +52,7 @@ const SRC_W = 110;
 const Y_SPLIT = 90;
 const Y_BOTTOM = 290;
 const Y_END = 330;
-const H = 370;
+const H = 392;
 const GAP = 10;
 const SIDE = 10;
 
@@ -108,6 +109,10 @@ function layout(streams: Stream[], total: number): Laid[] {
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const easeIn = (t: number) => t * t;
 
+const SPLASH = [
+  [-34, -30], [-22, -46], [-8, -54], [8, -52], [22, -44], [34, -28], [0, -36],
+];
+
 export default function SplitRiver({
   question,
   result,
@@ -122,11 +127,12 @@ export default function SplitRiver({
   const streams = useMemo(() => layout(buildStreams(question, result), result.total), [question, result]);
   const you = streams.find((s) => s.isYou) ?? streams[0];
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const [splashed, setSplashed] = useState(false);
+  const [landed, setLanded] = useState(false);
 
   const clipRef = useRef<SVGRectElement>(null);
   const dropRef = useRef<SVGGElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
-  const splashRef = useRef<SVGCircleElement>(null);
   const endRippleRef = useRef<SVGCircleElement>(null);
   const onDoneRef = useRef(onDone);
   useEffect(() => {
@@ -137,53 +143,56 @@ export default function SplitRiver({
     const clip = clipRef.current!;
     const drop = dropRef.current!;
     const path = pathRef.current!;
-    const splash = splashRef.current!;
     const endRipple = endRippleRef.current!;
     const total = path.getTotalLength();
     const entry = 70; // path length where the drop hits the water (y = 40)
 
-    const place = (len: number) => {
+    const place = (len: number, squash = 1) => {
       const p = path.getPointAtLength(len);
-      drop.setAttribute("transform", `translate(${p.x} ${p.y})`);
+      drop.setAttribute("transform", `translate(${p.x} ${p.y}) scale(${1 / squash} ${squash})`);
     };
     const ring = (el: SVGCircleElement, k: number, maxR: number) => {
       el.setAttribute("r", String(maxR * k));
-      el.setAttribute("opacity", String(k <= 0 || k >= 1 ? 0 : 0.8 * (1 - k)));
+      el.setAttribute("opacity", String(k <= 0 || k >= 1 ? 0 : 0.9 * (1 - k)));
     };
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!animate || reduce) {
       clip.setAttribute("height", String(H + 40));
       place(total);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reduced motion: jump straight to the end state
+      setLanded(true);
       onDoneRef.current?.();
       return;
     }
 
     let raf = 0;
-    let splashed = false;
+    let didSplash = false;
     let finished = false;
     const start = performance.now();
     const tick = (now: number) => {
       const t = now - start;
-      // 1. drop falls into the river
-      if (t < 450) place(entry * easeIn(t / 450));
+      // 1. drop falls into the river (stretching as it falls)
+      if (t < 450) place(entry * easeIn(t / 450), 1 + 0.18 * (t / 450));
       // 2. river splits into streams
       const rk = Math.min(1, Math.max(0, (t - 300) / 1200));
       clip.setAttribute("height", String((H + 40) * easeInOut(rk)));
-      if (t >= 450 && !splashed) {
-        splashed = true;
+      if (t >= 450 && !didSplash) {
+        didSplash = true;
+        setSplashed(true);
         playSplash();
       }
-      ring(splash, Math.min(1, Math.max(0, (t - 450) / 700)), 46);
-      // 3. drop rides its stream
+      // 3. drop rides its stream (squashes on impact, then settles)
       if (t >= 450) {
         const dk = Math.min(1, (t - 450) / 1450);
-        place(entry + (total - entry) * easeInOut(dk));
+        const squash = t < 620 ? 1 - 0.25 * Math.sin(((t - 450) / 170) * Math.PI) : 1;
+        place(entry + (total - entry) * easeInOut(dk), squash);
       }
       // 4. ripple where it lands
-      ring(endRipple, Math.min(1, Math.max(0, (t - 1900) / 700)), Math.max(18, (you.r - you.l) / 2 + 8));
+      ring(endRipple, Math.min(1, Math.max(0, (t - 1900) / 700)), Math.max(22, (you.r - you.l) / 2 + 10));
       if (t >= 1900 && !finished) {
         finished = true;
+        setLanded(true);
         onDoneRef.current?.();
       }
       if (t < 2700) raf = requestAnimationFrame(tick);
@@ -193,10 +202,16 @@ export default function SplitRiver({
   }, [animate, streams, you]);
 
   const youEndX = (you.l + you.r) / 2;
+  const entryX = (you.a + you.b) / 2;
+  const mood = landed ? moodFor(result) : "idle";
 
   return (
-    <svg viewBox={`0 -40 ${W} ${H + 40}`} className="w-full h-auto overflow-visible" role="img"
-      aria-label={streams.map((s) => `${s.label}: ${s.pct}%`).join(", ")}>
+    <svg
+      viewBox={`0 -40 ${W} ${H + 40}`}
+      className="w-full h-auto overflow-visible"
+      role="img"
+      aria-label={streams.map((s) => `${s.label}: ${s.pct}%`).join(", ")}
+    >
       <defs>
         <clipPath id={`sr-clip-${uid}`}>
           <rect ref={clipRef} x="-20" y="-40" width={W + 40} height="0" />
@@ -208,61 +223,99 @@ export default function SplitRiver({
         <mask id={`sr-mask-${uid}`} maskUnits="userSpaceOnUse" x="-20" y="-40" width={W + 40} height={H + 80}>
           <rect x="-20" y="-40" width={W + 40} height={H + 80} fill={`url(#sr-fade-${uid})`} />
         </mask>
-        
         <linearGradient id={`sr-you-${uid}`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2={Y_BOTTOM}>
-          <stop offset={Y_SPLIT / Y_BOTTOM} stopColor="#e4ecf7" />
-          <stop offset={(Y_SPLIT + 70) / Y_BOTTOM} stopColor="#ff6f61" />
+          <stop offset={Y_SPLIT / Y_BOTTOM} stopColor="#f5efe0" />
+          <stop offset={(Y_SPLIT + 60) / Y_BOTTOM} stopColor="#ff5d4a" />
         </linearGradient>
-        <radialGradient id={`sr-drop-${uid}`} cx="0.35" cy="0.35" r="0.7">
-          <stop offset="0" stopColor="#ffd3cd" />
-          <stop offset="1" stopColor="#ff6f61" />
-        </radialGradient>
       </defs>
 
       <g clipPath={`url(#sr-clip-${uid})`}>
         <g mask={`url(#sr-mask-${uid})`}>
-        {/* seam filler for the source river */}
-        <rect x={W / 2 - SRC_W / 2 + 1} y="0" width={SRC_W - 2} height={Y_SPLIT + 4} fill="#e4ecf7" />
-        {streams.map((s) => (
-          <path key={s.key} d={s.path} fill={s.isYou ? `url(#sr-you-${uid})` : "#e4ecf7"} />
-        ))}
-        {streams.map((s) => (
-          <path
-            key={`f-${s.key}`}
-            d={s.flow}
-            fill="none"
-            stroke={s.isYou ? "#fff" : "#0f3d8a"}
-            strokeOpacity={s.isYou ? 0.6 : 0.18}
-            strokeWidth={Math.max(1, Math.min(3, (s.r - s.l) / 5))}
-            strokeDasharray="14 22"
-            strokeLinecap="round"
-            className="ms-flow"
-          />
-        ))}
-        {streams.map((s) =>
-          s.r - s.l >= 26 || s.isYou ? (
-            <text
-              key={`t-${s.key}`}
-              x={(s.l + s.r) / 2}
-              y={Y_END + 26}
-              textAnchor="middle"
-              fontWeight={900}
-              fontSize={s.isYou ? 20 : 16}
-              fill={s.isYou ? "#ff9a8f" : "#ffffff"}
-            >
-              {s.pct}%
-            </text>
-          ) : null,
-        )}
+          {/* sticker shadow */}
+          <g transform="translate(3 5)">
+            <rect x={W / 2 - SRC_W / 2} y="0" width={SRC_W} height={Y_SPLIT + 4} fill="#081536" fillOpacity="0.55" />
+            {streams.map((s) => (
+              <path key={`sh-${s.key}`} d={s.path} fill="#081536" fillOpacity="0.55" />
+            ))}
+          </g>
+          {/* seam filler for the source river */}
+          <rect x={W / 2 - SRC_W / 2 + 1} y="0" width={SRC_W - 2} height={Y_SPLIT + 4} fill="#f5efe0" />
+          {streams.map((s) => (
+            <path key={s.key} d={s.path} fill={s.isYou ? `url(#sr-you-${uid})` : "#f5efe0"} />
+          ))}
+          {streams.map((s) => (
+            <path
+              key={`f-${s.key}`}
+              d={s.flow}
+              fill="none"
+              stroke={s.isYou ? "#fff8ef" : "#0e2e73"}
+              strokeOpacity={s.isYou ? 0.55 : 0.16}
+              strokeWidth={Math.max(1.2, Math.min(3, (s.r - s.l) / 5))}
+              strokeDasharray="14 22"
+              strokeLinecap="round"
+              className="ms-flow"
+            />
+          ))}
+          {streams.map((s) =>
+            s.r - s.l >= 30 || s.isYou ? (
+              <text
+                key={`t-${s.key}`}
+                x={(s.l + s.r) / 2}
+                y={Y_END + 30}
+                textAnchor="middle"
+                className="display"
+                style={{ fontSize: s.isYou ? 26 : 20 }}
+                fill={s.isYou ? "#ff9a8a" : "#f5efe0"}
+                fillOpacity={s.isYou ? 1 : 0.85}
+              >
+                {s.pct}%
+              </text>
+            ) : null,
+          )}
+          {streams.map((s) => {
+            const w = s.r - s.l;
+            if (w < 30 && !s.isYou) return null;
+            const max = Math.max(3, Math.floor((w + 14) / 7.5));
+            const text = s.label.length > max ? `${s.label.slice(0, max - 1).trimEnd()}…` : s.label;
+            return (
+              <text
+                key={`l-${s.key}`}
+                x={(s.l + s.r) / 2}
+                y={Y_END + 50}
+                textAnchor="middle"
+                style={{ fontSize: 12.5, fontWeight: 700 }}
+                fill={s.isYou ? "#ff9a8a" : "#f5efe0"}
+                fillOpacity={s.isYou ? 0.95 : 0.6}
+              >
+                {text}
+              </text>
+            );
+          })}
         </g>
       </g>
 
-      <circle ref={splashRef} cx={(you.a + you.b) / 2} cy={40} r="0" fill="none" stroke="#fff" strokeWidth="3" opacity="0" />
-      <circle ref={endRippleRef} cx={youEndX} cy={Y_END - 12} r="0" fill="none" stroke="#ff9a8f" strokeWidth="3" opacity="0" />
+      {/* splash particles */}
+      {splashed && (
+        <g transform={`translate(${entryX} 40)`}>
+          {SPLASH.map(([dx, dy], i) => (
+            <circle
+              key={i}
+              r={i % 2 ? 3.5 : 5}
+              fill={i % 3 === 0 ? "#ff9a8a" : "#f5efe0"}
+              className="ms-splash"
+              style={{ ["--dx" as string]: `${dx}px`, ["--dy" as string]: `${dy}px`, animationDelay: `${i * 15}ms` }}
+            />
+          ))}
+          <ellipse rx="40" ry="8" fill="none" stroke="#f5efe0" strokeWidth="2.5" className="ms-splash" style={{ ["--dx" as string]: "0px", ["--dy" as string]: "0px" }} />
+        </g>
+      )}
+      <circle ref={endRippleRef} cx={youEndX} cy={Y_END - 12} r="0" fill="none" stroke="#fff8ef" strokeWidth="3" opacity="0" />
 
       <path ref={pathRef} d={you.center} fill="none" stroke="none" />
-      <g ref={dropRef} transform={`translate(${(you.a + you.b) / 2} -30)`}>
-        <circle r="10" fill={`url(#sr-drop-${uid})`} stroke="#fff" strokeWidth="2.5" />
+      <g ref={dropRef} transform={`translate(${entryX} -30)`}>
+        <g transform="translate(-17 -36) scale(0.34)">
+          <DropletShape mood={mood} id={`sr-${uid}`} blink={false} halo />
+        </g>
       </g>
     </svg>
   );
@@ -272,23 +325,24 @@ export function StreamLegend({ question, result }: { question: Question; result:
   const streams = layout(buildStreams(question, result), result.total);
   const sorted = [...streams].sort((x, y) => y.count - x.count);
   return (
-    <ul className="space-y-2">
-      {sorted.map((s) => (
-        <li
-          key={s.key}
-          className={`relative overflow-hidden rounded-2xl px-4 py-2.5 flex items-center justify-between font-bold ${
-            s.isYou ? "bg-coral/25 ring-2 ring-coral" : "bg-white/10"
-          }`}
-        >
-          <span
-            className={`absolute inset-y-0 left-0 ${s.isYou ? "bg-coral/35" : "bg-white/10"}`}
-            style={{ width: `${s.pct}%` }}
-          />
-          <span className="relative">
-            {s.label}
-            {s.isYou && <span className="ml-2 text-xs uppercase tracking-wider text-coral-soft">you</span>}
-          </span>
-          <span className="relative tabular-nums">{s.pct}%</span>
+    <ul className="space-y-2.5">
+      {sorted.map((s, i) => (
+        <li key={s.key} className="ms-rise" style={{ animationDelay: `${i * 60}ms` }}>
+          <div className="flex items-baseline justify-between gap-3 font-bold">
+            <span className={`truncate ${s.isYou ? "text-coral-soft" : "text-foam/90"}`}>
+              {s.label}
+              {s.isYou && <span className="hand ml-2 text-base text-coral-soft">← you</span>}
+            </span>
+            <span className="tabular-nums text-foam/70 text-sm">
+              {s.count.toLocaleString()} · <b className="text-foam">{s.pct}%</b>
+            </span>
+          </div>
+          <div className="mt-1 h-2.5 rounded-full bg-ink/40 overflow-hidden">
+            <div
+              className={`h-full rounded-full ${s.isYou ? "bg-coral" : "bg-foam/80"}`}
+              style={{ width: `${Math.max(2, s.pct)}%` }}
+            />
+          </div>
         </li>
       ))}
     </ul>

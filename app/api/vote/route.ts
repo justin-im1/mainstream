@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { db, getCounts, isDbConfigured } from "@/lib/db";
 import { findQuestion, validAnswers } from "@/lib/questions";
 import { currentPhase } from "@/lib/schedule";
+import { isMockMode, mockVote } from "@/lib/mock";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_VOTES_PER_IP_PER_MINUTE = 40;
@@ -11,6 +12,7 @@ function err(status: number, error: string) {
 }
 
 export async function POST(request: Request) {
+  if (isMockMode()) return mockPost(request);
   if (!isDbConfigured()) return err(503, "The game isn't connected to its database yet.");
 
   let body: { questionId?: unknown; answer?: unknown; deviceId?: unknown; seedKey?: unknown };
@@ -81,4 +83,15 @@ export async function POST(request: Request) {
 
   const counts = (await getCounts([questionId]))[questionId] ?? {};
   return Response.json({ answer: existing?.answer ?? answer, counts });
+}
+
+/** Local dev without a database: fake but realistic counts. */
+async function mockPost(request: Request) {
+  const { questionId, answer } = (await request.json().catch(() => ({}))) as { questionId?: string; answer?: string };
+  const found = typeof questionId === "string" ? findQuestion(questionId) : null;
+  if (!found || typeof answer !== "string" || !validAnswers(found.question).includes(answer)) {
+    return err(400, "Bad request.");
+  }
+  await new Promise((r) => setTimeout(r, 250));
+  return Response.json({ answer, counts: mockVote(found.question.id, answer) });
 }

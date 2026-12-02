@@ -46,13 +46,34 @@ export function titleFor(totalScore: number): Title {
   return (TITLES.find((t) => totalScore >= t.min) ?? TITLES[TITLES.length - 1]).title;
 }
 
-/** The line shown on the reveal screen. */
-export function revealMessage(r: AnswerResult): string {
-  if (r.total <= 1) return "You're the first drop in this river 💧";
-  if (r.isTop) return `You're in the main stream. ${r.pct}% agree`;
-  if (r.pct >= 25) return `You're in a side stream. ${r.pct}% agree`;
-  if (r.pct >= 10) return `A bit of a trickle. ${r.pct}% said this`;
-  return `Only ${r.pct}% of people said this 💀`;
+const pick = (arr: string[], seed: string) => {
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+  return arr[h % arr.length];
+};
+
+/** Headline + one-liner for the reveal screen. `seed` keeps the joke stable per question. */
+export function revealCopy(r: AnswerResult, seed: string): { headline: string; sub: string } {
+  if (r.total <= 1) return { headline: "First drop!", sub: "Nobody else has answered yet. You are the river." };
+  if (r.isTop)
+    return {
+      headline: `${r.pct}% agree`,
+      sub: pick(["You're in the main stream.", "Certified normal. Congrats?", "The crowd is with you.", "Peak mainstream behavior."], seed),
+    };
+  if (r.pct >= 25)
+    return {
+      headline: `${r.pct}% agree`,
+      sub: pick(["Side stream. Still respectable.", "Not the main stream, but not alone.", "Close, but the crowd went elsewhere."], seed),
+    };
+  if (r.pct >= 10)
+    return {
+      headline: `Only ${r.pct}%`,
+      sub: pick(["A bit of a trickle.", "You and a handful of weirdos.", "Small stream energy."], seed),
+    };
+  return {
+    headline: `Only ${r.pct}% 💀`,
+    sub: pick(["You're on an island.", "Are you… okay?", "Nobody thinks like you. Nobody."], seed),
+  };
 }
 
 /** Below this many votes, the reveal shows an "early results" note. */

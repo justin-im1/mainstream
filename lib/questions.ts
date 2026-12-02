@@ -13,12 +13,15 @@ export type Question =
   | {
       id: string;
       prompt: string;
+      /** Big sticker shown next to the question */
+      emoji: string;
       kind: "pick" | "binary";
       options: string[];
     }
   | {
       id: string;
       prompt: string;
+      emoji: string;
       kind: "slider";
       min: number;
       max: number;
@@ -31,43 +34,43 @@ export type Question =
 export const ROUNDS: Question[][] = [
   // ── Round #1 · Wednesday ─────────────────────────────────
   [
-    { id: "r1q1", kind: "pick", prompt: "Best pizza topping?", options: ["Pepperoni", "Cheese", "Pineapple", "Mushroom"] },
-    { id: "r1q2", kind: "binary", prompt: "Shower: morning or night?", options: ["Morning", "Night"] },
-    { id: "r1q3", kind: "slider", prompt: "Hours of sleep last night?", min: 0, max: 12, unit: "hrs", maxLabel: "12+" },
-    { id: "r1q4", kind: "binary", prompt: "Would you rather fight 1 horse-sized duck or 100 duck-sized horses?", options: ["1 horse-sized duck", "100 duck-sized horses"] },
-    { id: "r1q5", kind: "binary", prompt: "Do you sleep with socks on?", options: ["Socks on", "Socks off"] },
+    { id: "r1q1", emoji: "🍕", kind: "pick", prompt: "Best pizza topping?", options: ["Pepperoni", "Cheese", "Pineapple", "Mushroom"] },
+    { id: "r1q2", emoji: "🚿", kind: "binary", prompt: "Shower: morning or night?", options: ["Morning", "Night"] },
+    { id: "r1q3", emoji: "😴", kind: "slider", prompt: "Hours of sleep last night?", min: 0, max: 12, unit: "hrs", maxLabel: "12+" },
+    { id: "r1q4", emoji: "🦆", kind: "binary", prompt: "Would you rather fight 1 horse-sized duck or 100 duck-sized horses?", options: ["1 horse-sized duck", "100 duck-sized horses"] },
+    { id: "r1q5", emoji: "🧦", kind: "binary", prompt: "Do you sleep with socks on?", options: ["Socks on", "Socks off"] },
   ],
   // ── Round #2 · Thursday ──────────────────────────────────
   [
-    { id: "r2q1", kind: "pick", prompt: "Best day of the week?", options: ["Friday", "Saturday", "Sunday", "Wednesday"] },
-    { id: "r2q2", kind: "binary", prompt: "Toilet paper: over or under?", options: ["Over", "Under"] },
-    { id: "r2q3", kind: "slider", prompt: "Rate your day so far", min: 1, max: 10 },
-    { id: "r2q4", kind: "pick", prompt: "Is a hot dog a sandwich?", options: ["Yes", "No", "It's a taco", "I don't care"] },
-    { id: "r2q5", kind: "pick", prompt: "First thing you do when you wake up?", options: ["Check my phone", "Hit snooze", "Bathroom", "Drink water"] },
+    { id: "r2q1", emoji: "🎉", kind: "pick", prompt: "Best day of the week?", options: ["Friday", "Saturday", "Sunday", "Wednesday"] },
+    { id: "r2q2", emoji: "🧻", kind: "binary", prompt: "Toilet paper: over or under?", options: ["Over", "Under"] },
+    { id: "r2q3", emoji: "🌤️", kind: "slider", prompt: "Rate your day so far", min: 1, max: 10 },
+    { id: "r2q4", emoji: "🌭", kind: "pick", prompt: "Is a hot dog a sandwich?", options: ["Yes", "No", "It's a taco", "I don't care"] },
+    { id: "r2q5", emoji: "⏰", kind: "pick", prompt: "First thing you do when you wake up?", options: ["Check my phone", "Hit snooze", "Bathroom", "Drink water"] },
   ],
   // ── Round #3 · Friday ────────────────────────────────────
   [
-    { id: "r3q1", kind: "pick", prompt: "Best fast food fries?", options: ["McDonald's", "Chick-fil-A", "Five Guys", "Wendy's"] },
-    { id: "r3q2", kind: "binary", prompt: "Cereal or milk first?", options: ["Cereal first", "Milk first"] },
-    { id: "r3q3", kind: "slider", prompt: "How many alarms do you set to wake up?", min: 0, max: 10, maxLabel: "10+" },
-    { id: "r3q4", kind: "binary", prompt: "Would you rather always be 10 minutes late or 20 minutes early?", options: ["10 min late", "20 min early"] },
-    { id: "r3q5", kind: "pick", prompt: "Best pet?", options: ["Dog", "Cat", "Fish", "No pets"] },
+    { id: "r3q1", emoji: "🍟", kind: "pick", prompt: "Best fast food fries?", options: ["McDonald's", "Chick-fil-A", "Five Guys", "Wendy's"] },
+    { id: "r3q2", emoji: "🥣", kind: "binary", prompt: "Cereal or milk first?", options: ["Cereal first", "Milk first"] },
+    { id: "r3q3", emoji: "🔔", kind: "slider", prompt: "How many alarms do you set to wake up?", min: 0, max: 10, maxLabel: "10+" },
+    { id: "r3q4", emoji: "🏃", kind: "binary", prompt: "Would you rather always be 10 minutes late or 20 minutes early?", options: ["10 min late", "20 min early"] },
+    { id: "r3q5", emoji: "🐶", kind: "pick", prompt: "Best pet?", options: ["Dog", "Cat", "Fish", "No pets"] },
   ],
   // ── Round #4 · Saturday ──────────────────────────────────
   [
-    { id: "r4q1", kind: "pick", prompt: "Worst chore?", options: ["Dishes", "Laundry", "Vacuuming", "Taking out the trash"] },
-    { id: "r4q2", kind: "binary", prompt: "Which one do you text?", options: ["lol", "haha"] },
-    { id: "r4q3", kind: "slider", prompt: "How much spice can you handle?", min: 1, max: 10 },
-    { id: "r4q4", kind: "binary", prompt: "Is cereal a soup?", options: ["Yes", "No"] },
-    { id: "r4q5", kind: "pick", prompt: "Best season?", options: ["Summer", "Fall", "Winter", "Spring"] },
+    { id: "r4q1", emoji: "🧽", kind: "pick", prompt: "Worst chore?", options: ["Dishes", "Laundry", "Vacuuming", "Taking out the trash"] },
+    { id: "r4q2", emoji: "💬", kind: "binary", prompt: "Which one do you text?", options: ["lol", "haha"] },
+    { id: "r4q3", emoji: "🌶️", kind: "slider", prompt: "How much spice can you handle?", min: 1, max: 10 },
+    { id: "r4q4", emoji: "🥄", kind: "binary", prompt: "Is cereal a soup?", options: ["Yes", "No"] },
+    { id: "r4q5", emoji: "🍂", kind: "pick", prompt: "Best season?", options: ["Summer", "Fall", "Winter", "Spring"] },
   ],
   // ── Round #5 · Sunday (final round) ──────────────────────
   [
-    { id: "r5q1", kind: "pick", prompt: "Best form of potato?", options: ["Fries", "Mashed", "Baked", "Chips"] },
-    { id: "r5q2", kind: "binary", prompt: "Would you rather fly or be invisible?", options: ["Fly", "Be invisible"] },
-    { id: "r5q3", kind: "slider", prompt: "Hours on your phone per day?", min: 0, max: 12, unit: "hrs", maxLabel: "12+" },
-    { id: "r5q4", kind: "binary", prompt: "Is water wet?", options: ["Yes", "No"] },
-    { id: "r5q5", kind: "pick", prompt: "Pick a number.", options: ["3", "7", "13", "42"] },
+    { id: "r5q1", emoji: "🥔", kind: "pick", prompt: "Best form of potato?", options: ["Fries", "Mashed", "Baked", "Chips"] },
+    { id: "r5q2", emoji: "🦸", kind: "binary", prompt: "Would you rather fly or be invisible?", options: ["Fly", "Be invisible"] },
+    { id: "r5q3", emoji: "📱", kind: "slider", prompt: "Hours on your phone per day?", min: 0, max: 12, unit: "hrs", maxLabel: "12+" },
+    { id: "r5q4", emoji: "💦", kind: "binary", prompt: "Is water wet?", options: ["Yes", "No"] },
+    { id: "r5q5", emoji: "🔢", kind: "pick", prompt: "Pick a number.", options: ["3", "7", "13", "42"] },
   ],
 ];
 
