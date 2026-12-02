@@ -1,6 +1,8 @@
 import Dot, { type Mood } from "./Dot";
 
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+/** Round so server and browser render identical coordinates (trig can differ in the last digit). */
+const r2 = (n: number) => Math.round(n * 100) / 100;
 
 /** A quiet crowd of dots with yours standing a little apart. Pure SVG + CSS. */
 export default function HomeCrowd({ mood = "idle", note = false }: { mood?: Mood; note?: boolean }) {
@@ -8,8 +10,8 @@ export default function HomeCrowd({ mood = "idle", note = false }: { mood?: Mood
     const k = i + 0.5;
     const r = 7.2 * Math.sqrt(k);
     return {
-      x: 120 + r * Math.cos(k * GOLDEN) * 1.25,
-      y: 78 + r * Math.sin(k * GOLDEN) * 0.72,
+      x: r2(120 + r * Math.cos(k * GOLDEN) * 1.25),
+      y: r2(78 + r * Math.sin(k * GOLDEN) * 0.72),
       d: ((i * 37) % 23) / 10,
     };
   });
@@ -23,7 +25,7 @@ export default function HomeCrowd({ mood = "idle", note = false }: { mood?: Mood
             cy={p.y}
             r="2.6"
             fill="#16140f"
-            fillOpacity={0.12 + ((i * 13) % 10) / 14}
+            fillOpacity={r2(0.12 + ((i * 13) % 10) / 14)}
             style={{ animation: `ms-drift ${4 + (i % 5)}s ease-in-out ${p.d}s infinite` }}
           />
         ))}
