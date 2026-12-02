@@ -1,6 +1,8 @@
-# On Par ⛳
+# Mainstream
 
-A daily game: play 5 "holes" (quick questions about your life), then see how you compare to everyone else. *Are you on par?*
+A daily game: answer 5 quick questions about your life, then watch everyone's answers pour in as dots and see where yours lands. *How normal are you?*
+
+A golf-themed version ("On Par") is saved on the `golf-on-par` branch.
 
 The name lives in [`lib/brand.ts`](lib/brand.ts), so changing it is a one-line edit.
 
@@ -59,10 +61,10 @@ All questions are in [`lib/questions.ts`](lib/questions.ts). Edit, push, and Ver
 ## Pages (≈13 page views per full play)
 | URL | Screen |
 |---|---|
-| `/` | Home: ball on a tee, round #, players today, Tee off |
+| `/` | Home: the crowd, round #, players today, Play |
 | `/play/1`–`/play/5` | Questions |
-| `/play/1/reveal`–`/play/5/reveal` | Course reveal per hole |
-| `/results` | Your title, scorecard, rarest shot, course map |
+| `/play/1/reveal`–`/play/5/reveal` | Crowd reveal per question |
+| `/results` | Your role, your 5 answers, rarest answer |
 | `/share` | Share card |
 | `/yesterday` | Final numbers from the previous round |
 | `/seed?key=…` | Private pre-launch voting for friends |
@@ -79,9 +81,10 @@ select answer, count(*) from votes where question_id = 'r1q1' group by 1 order b
 
 ## How results work
 There are no points and no right answers.
-- Each reveal shows the share of people who answered the same as you. Slider questions also say where you fall ("You slept less than 74% of people").
-- Each answer "lands" somewhere on the course, relative to the most popular answer: ⛳ fairway (the most common answer) · 🌾 rough (close behind it) · 🏖️ sand trap (well behind) · 🌊 water hazard (under 10% of everyone).
-- The round's title depends on how many answers were the most common one:
-  5 → Par for the Course · 4 → Fairway Finder · 3 → Weekend Golfer · 2 → Sand Trapper · 1 → Water Hazard · 0 → Hole in One.
+- Each reveal shows everyone's answers as a crowd of dots sorted by answer (one dot per person up to 450, then scaled). Your dot is the orange one.
+- Slider questions also say where you fall ("You slept less than 74% of people").
+- Each answer is 🫂 with the crowd (the most common answer) · 🚶 in the minority · 🦄 rare (under 10% of everyone).
+- Your role for the round depends on how many answers were the most common one:
+  5 → NPC · 4 → Background Extra · 3 → Side Character · 2 → Plot Twist · 1 → Main Character · 0 → Final Boss.
   Edit names and lines in [`lib/scoring.ts`](lib/scoring.ts).
-- The results screen also shows your **rarest shot** ("You're in the 4% who sleep with socks on"). Phrasing comes from each question's `who` field in [`lib/questions.ts`](lib/questions.ts).
+- The results screen also shows your **rarest answer** ("You're in the 4% who sleep with socks on"). Phrasing comes from each question's `who` field in [`lib/questions.ts`](lib/questions.ts).

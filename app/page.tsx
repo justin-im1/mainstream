@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import Countdown from "@/components/Countdown";
-import Ball from "@/components/Ball";
+import HomeCrowd from "@/components/HomeCrowd";
 import HomePlay from "@/components/HomePlay";
 import Wordmark from "@/components/Wordmark";
 import { TAGLINE } from "@/lib/brand";
@@ -40,15 +40,17 @@ export default async function Home() {
   }
 
   return (
-    <div className="flex-1 flex flex-col text-center">
-      <p className="eyebrow text-foam/60 mt-2 h-4">
+    <div className="flex-1 flex flex-col">
+      <p className="eyebrow text-ink/45 mt-3 h-4">
         {phase.phase === "live" &&
           `${phase.round === TOTAL_ROUNDS ? "Final round" : `Round ${phase.round} of ${TOTAL_ROUNDS}`} · ${roundDateLabel(phase.round)}`}
       </p>
 
-      <header className="mt-5">
+      <header className="mt-6">
         <Wordmark />
-        <p className="hand mt-4 text-[1.4rem] text-coral-soft -rotate-2">{TAGLINE}</p>
+        <p className="mt-2 text-lg text-ink/60">
+          You vs. everyone. <span className="hand text-accent text-xl">{TAGLINE}</span>
+        </p>
       </header>
 
       {phase.phase === "live" && (
@@ -56,28 +58,24 @@ export default async function Home() {
       )}
 
       {phase.phase === "before" && (
-        <div className="ms-rise mt-10 flex flex-col items-center">
-          <div className="ms-bob">
-            <Ball mood="idle" size={90} />
-          </div>
-          <p className="display text-4xl mt-6">The course opens in</p>
-          <p className="display text-6xl text-coral mt-2">
+        <div className="ms-rise mt-12">
+          <HomeCrowd />
+          <p className="display text-[2.6rem] mt-8">Doors open in</p>
+          <p className="display text-[4.5rem] text-accent tabular-nums leading-none mt-1">
             {phase.daysUntil === 1 ? <Countdown /> : `${phase.daysUntil} days`}
           </p>
-          <p className="mt-3 text-foam/70 font-semibold">
-            Round 1 tees off at midnight {TIMEZONE.split("/")[1]?.replace("_", " ")} time.
+          <p className="mt-4 text-ink/60">
+            Round 1 starts at midnight {TIMEZONE.split("/")[1]?.replace("_", " ")} time.
           </p>
         </div>
       )}
 
       {phase.phase === "over" && (
-        <div className="ms-rise mt-10 flex flex-col items-center">
-          <Ball mood="cool" size={90} />
-          <p className="display text-5xl mt-6">That&apos;s a wrap</p>
-          <p className="mt-3 text-foam/75 font-semibold text-balance">
-            All {TOTAL_ROUNDS} rounds are done. Thanks for playing.
-          </p>
-          <Link href="/yesterday" className="btn btn-foam mt-8 px-8 py-4 text-lg">
+        <div className="ms-rise mt-12">
+          <HomeCrowd mood="cool" />
+          <p className="display text-[3.2rem] mt-8">That&apos;s a wrap.</p>
+          <p className="mt-3 text-ink/60 text-balance">All {TOTAL_ROUNDS} rounds are done. Thanks for playing.</p>
+          <Link href="/yesterday" className="btn btn-ink mt-8 px-8 py-4 text-lg">
             See the final results
           </Link>
         </div>

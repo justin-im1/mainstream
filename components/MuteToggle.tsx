@@ -20,7 +20,7 @@ export default function MuteToggle() {
         setMuted(!muted);
         setM(!muted);
       }}
-      className="fixed top-[max(0.85rem,env(safe-area-inset-top))] right-[max(0.85rem,calc(50vw-14rem+0.85rem))] z-50 h-10 w-10 rounded-full grid place-items-center text-foam/80 hover:text-foam bg-ink/30 backdrop-blur-sm ring-1 ring-foam/15 active:scale-90 transition"
+      className="fixed top-[max(0.85rem,env(safe-area-inset-top))] right-[max(0.85rem,calc(50vw-14rem+0.85rem))] z-50 h-10 w-10 rounded-full grid place-items-center text-ink/60 hover:text-ink active:scale-90 transition"
     >
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <path d="M4 10v4h3l5 4V6L7 10H4z" fill="currentColor" stroke="none" />

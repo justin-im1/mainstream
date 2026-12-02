@@ -37,12 +37,12 @@ function SeedQuestion({
   }
 
   return (
-    <div className={`rounded-[1.4rem] p-4 ring-1 ring-foam/10 ${done ? "bg-ink/25" : "bg-ink/45"}`}>
-      <p className="font-extrabold">
+    <div className={`card !rounded-[1.25rem] p-4 ${done ? "opacity-60" : ""}`}>
+      <p className="font-semibold">
         <span aria-hidden>{q.emoji}</span> {q.prompt}
       </p>
       {done ? (
-        <p className="hand mt-1 text-lg text-coral-soft">✓ {answerLabel(q, done)}</p>
+        <p className="hand mt-1 text-lg text-accent">✓ {answerLabel(q, done)}</p>
       ) : q.kind === "slider" ? (
         <div className="mt-3 flex items-center gap-3">
           <input
@@ -55,11 +55,11 @@ function SeedQuestion({
             style={{ ["--fill" as string]: `${((slider - q.min) / (q.max - q.min)) * 100}%` }}
             aria-label={q.prompt}
           />
-          <span className="w-16 text-right font-black tabular-nums">{answerLabel(q, String(slider))}</span>
+          <span className="w-20 text-right font-semibold tabular-nums">{answerLabel(q, String(slider))}</span>
           <RippleButton
             disabled={busy}
             onClick={() => vote(String(slider))}
-            className="btn btn-coral px-4 py-2"
+            className="btn btn-ink px-4 py-2"
           >
             OK
           </RippleButton>
@@ -71,14 +71,14 @@ function SeedQuestion({
               key={o}
               disabled={busy}
               onClick={() => vote(o)}
-              className="btn btn-foam !shadow-[0_4px_0_var(--ledge)] px-4 py-2 text-base"
+              className="option btn !rounded-full px-4 py-2 text-[15px]"
             >
               {o}
             </RippleButton>
           ))}
         </div>
       )}
-      {err && <p className="mt-2 text-sm font-bold text-coral-soft">{err}</p>}
+      {err && <p className="mt-2 text-sm font-semibold text-accent">{err}</p>}
     </div>
   );
 }
@@ -108,19 +108,19 @@ export default function SeedView({ seedKey, rounds }: { seedKey: string; rounds:
 
   return (
     <div className="flex-1 flex flex-col">
-      <h1 className="display mt-4 text-5xl">Early access</h1>
-      <p className="hand text-xl text-coral-soft -rotate-1">you&apos;re one of the first on the course ⛳</p>
-      <p className="mt-3 font-semibold text-foam/80">
+      <h1 className="display mt-6 text-[3.2rem]">Early <span className="italic">access</span></h1>
+      <p className="hand text-xl text-accent -rotate-1">you&apos;re one of the first dots in the crowd</p>
+      <p className="mt-3 text-ink/65">
         Thanks for helping launch {APP_NAME}! Answer honestly. Your answers become the starting numbers everyone
         else plays against. Please keep the questions secret.
       </p>
-      <p className="mt-4 inline-block rounded-full bg-sun text-ink px-3 py-1 font-extrabold tabular-nums">
+      <p className="mt-4 inline-block rounded-full bg-ink text-paper px-3 py-1 text-sm font-semibold tabular-nums">
         {count} / {total} answered
       </p>
 
       {rounds.map((qs, i) => (
         <section key={i} className="mt-6">
-          <h2 className="mb-3 eyebrow text-foam/60">Round #{i + 1}</h2>
+          <h2 className="mb-3 eyebrow text-ink/45">Round #{i + 1}</h2>
           <div className="space-y-3">
             {qs.map((q) => (
               <SeedQuestion key={q.id} q={q} seedKey={seedKey} done={done[q.id]} onDone={markDone} />
@@ -130,8 +130,8 @@ export default function SeedView({ seedKey, rounds }: { seedKey: string; rounds:
       ))}
 
       {count === total && (
-        <p className="mt-8 rounded-[1.5rem] bg-foam text-ink sticker p-5 text-center display text-2xl">
-          All done. Thank you! 💧 Come back on launch day to play for real.
+        <p className="mt-8 rounded-[1.5rem] bg-ink text-paper p-6 text-center display text-[1.8rem]">
+          All done. Thank you! Come back on launch day to play for real.
         </p>
       )}
     </div>

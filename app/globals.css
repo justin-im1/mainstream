@@ -1,32 +1,19 @@
 @import "tailwindcss";
 
 /*
-  On Par palette: a playful mini-golf course.
-  Token names are kept generic so components read naturally:
-    ink    → outlines + dark text (almost-black green)
-    abyss/deep/sea/teal → course greens, darkest to lightest
-    foam   → cream (golf ball, cards)
-    coral  → flag red (the accent / "you")
-    sun    → scoreboard yellow
-    sand / water / fairway / rough → course surfaces
+  Mainstream: editorial and calm. Warm paper, ink, and one loud accent
+  that always means "you".
 */
 @theme inline {
-  --color-ink: #0b1f17;
-  --color-abyss: #0b2e22;
-  --color-deep: #0f3d2c;
-  --color-sea: #17583d;
-  --color-teal: #2b7a4f;
-  --color-foam: #f7f1e3;
-  --color-foam-2: #ddd3bb;
-  --color-coral: #e8463a;
-  --color-coral-ledge: #9e2a20;
-  --color-coral-soft: #ff9c8f;
-  --color-sun: #ffcd4a;
-  --color-fairway: #8fd17f;
-  --color-rough: #3f9150;
-  --color-sand: #ecd9a3;
-  --color-water: #5cb8de;
-  --font-sans: var(--font-bricolage);
+  --color-paper: #f2eee6;
+  --color-card: #fbf9f4;
+  --color-ink: #16140f;
+  --color-accent: #ff4f1f;
+  --color-accent-deep: #c43a10;
+  --color-accent-soft: #ffc4ab;
+  --color-crowd: #a8a196;
+  --font-sans: var(--font-isans);
+  --font-serif: var(--font-iserif);
   --font-hand: var(--font-gochi);
 }
 
@@ -35,105 +22,115 @@ body {
   min-height: 100%;
 }
 
-/* Solid fallback so overscroll / tall pages never flash a blank color */
 html {
-  background-color: #12482f;
+  background-color: #f2eee6;
 }
 
 body {
-  color: var(--color-foam);
-  background:
-    /* mowing stripes */
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 64px, rgba(0, 0, 0, 0.035) 64px 128px),
-    radial-gradient(120% 55% at 50% -10%, #1d6b45 0%, transparent 60%),
-    linear-gradient(180deg, #0b2e22 0%, #0f3d2c 45%, #155336 80%, #1b6440 100%);
-  background-attachment: fixed;
-  font-family: var(--font-bricolage), system-ui, sans-serif;
+  color: var(--color-ink);
+  background: var(--color-paper);
+  font-family: var(--font-isans), system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
 }
 
-/* Paper grain over everything (very subtle) */
+/* Paper grain (very subtle) */
 body::after {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 60;
-  opacity: 0.14;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.45  0 0 0 0 0.4  0 0 0 0.09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+::selection {
+  background: var(--color-accent-soft);
 }
 
 /* ── Type ─────────────────────────────────────────────── */
 .display {
-  font-family: var(--font-fraunces), Georgia, serif;
-  font-weight: 800;
-  font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144;
-  letter-spacing: -0.015em;
-  line-height: 0.98;
+  font-family: var(--font-iserif), Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
 }
 .hand {
   font-family: var(--font-gochi), cursive;
-  font-weight: 400;
   letter-spacing: 0.01em;
 }
 .eyebrow {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
-/* ── Chunky buttons (they physically press down) ────── */
+/* ── Buttons ─────────────────────────────────────────── */
 .btn {
-  --ledge: var(--color-coral-ledge);
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   border-radius: 999px;
-  font-weight: 800;
-  box-shadow: 0 6px 0 var(--ledge), 0 16px 26px -12px rgba(0, 0, 0, 0.55);
-  transform: translateY(0);
-  transition: transform 90ms ease, box-shadow 90ms ease, background-color 150ms, color 150ms;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: transform 120ms ease, background-color 150ms, color 150ms, box-shadow 150ms, opacity 150ms;
   user-select: none;
   touch-action: manipulation;
 }
 .btn:active:not(:disabled),
 .btn[data-pressed="true"] {
-  transform: translateY(5px);
-  box-shadow: 0 1px 0 var(--ledge), 0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  transform: scale(0.97);
 }
 .btn:disabled {
   cursor: default;
 }
-.btn-coral {
-  background: var(--color-coral);
-  color: #fff8ef;
-  --ledge: var(--color-coral-ledge);
-}
-.btn-foam {
-  background: var(--color-foam);
-  color: var(--color-ink);
-  --ledge: var(--color-foam-2);
+.btn-accent {
+  background: var(--color-accent);
+  color: #fff;
+  box-shadow: 0 10px 24px -12px rgba(255, 79, 31, 0.8);
 }
 .btn-ink {
   background: var(--color-ink);
-  color: var(--color-foam);
-  --ledge: #000;
+  color: var(--color-paper);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 1.5px rgba(22, 20, 15, 0.18);
+}
+.btn-ghost:hover {
+  box-shadow: inset 0 0 0 1.5px rgba(22, 20, 15, 0.4);
 }
 
-/* Sticker look: thick ink outline + hard shadow */
-.sticker {
-  border: 3px solid var(--color-ink);
-  box-shadow: 4px 5px 0 var(--color-ink);
+/* Answer options: quiet cards that light up when chosen */
+.option {
+  background: var(--color-card);
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 1.5px rgba(22, 20, 15, 0.12), 0 1px 0 rgba(22, 20, 15, 0.04);
+}
+.option:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1.5px rgba(22, 20, 15, 0.35);
+}
+.option[data-pressed="true"] {
+  background: var(--color-accent);
+  color: #fff;
+  box-shadow: 0 12px 26px -14px rgba(255, 79, 31, 0.9);
+}
+
+.card {
+  background: var(--color-card);
+  border-radius: 1.5rem;
+  box-shadow: inset 0 0 0 1px rgba(22, 20, 15, 0.08), 0 18px 40px -28px rgba(22, 20, 15, 0.35);
 }
 
 /* ── Animations ───────────────────────────────────────── */
 @keyframes ms-ripple {
-  from { transform: translate(-50%, -50%) scale(0); opacity: 0.45; }
+  from { transform: translate(-50%, -50%) scale(0); opacity: 0.3; }
   to   { transform: translate(-50%, -50%) scale(1); opacity: 0; }
 }
 .ms-ripple {
@@ -144,47 +141,31 @@ body::after {
   animation: ms-ripple 600ms ease-out forwards;
 }
 
-@keyframes ms-flow { to { stroke-dashoffset: -200; } }
-.ms-flow { animation: ms-flow 3.2s linear infinite; }
-.ms-flow-slow { animation: ms-flow 7s linear infinite; }
-
 @keyframes ms-bob {
-  0%, 100% { transform: translateY(0) rotate(-3deg); }
-  50%      { transform: translateY(-7px) rotate(3deg); }
-}
-.ms-bob { animation: ms-bob 3.2s ease-in-out infinite; }
-
-@keyframes ms-wave-flag {
-  0%, 100% { transform: skewY(0deg) scaleX(1); }
-  50%      { transform: skewY(-6deg) scaleX(0.92); }
-}
-.ms-flag { transform-box: fill-box; transform-origin: left center; animation: ms-wave-flag 1.8s ease-in-out infinite; }
-
-@keyframes ms-letter {
   0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-0.06em); }
+  50%      { transform: translateY(-6px); }
 }
-.ms-letter { display: inline-block; animation: ms-letter 2.6s ease-in-out infinite; }
+.ms-bob { animation: ms-bob 3s ease-in-out infinite; }
 
 @keyframes ms-rise {
-  from { opacity: 0; transform: translateY(16px); }
+  from { opacity: 0; transform: translateY(14px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-.ms-rise { animation: ms-rise 520ms cubic-bezier(.2,.9,.25,1) both; }
+.ms-rise { animation: ms-rise 600ms cubic-bezier(.2,.9,.25,1) both; }
 
 @keyframes ms-pop {
-  0%   { opacity: 0; transform: scale(0.4) rotate(var(--r, 0deg)); }
-  60%  { opacity: 1; transform: scale(1.12) rotate(var(--r, 0deg)); }
-  100% { opacity: 1; transform: scale(1) rotate(var(--r, 0deg)); }
+  0%   { opacity: 0; transform: scale(0.5); }
+  60%  { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 1; transform: scale(1); }
 }
-.ms-pop { animation: ms-pop 520ms cubic-bezier(.3,1.4,.5,1) both; }
+.ms-pop { animation: ms-pop 560ms cubic-bezier(.3,1.4,.5,1) both; }
 
 @keyframes ms-shake {
   0%, 100% { transform: translateX(0) rotate(0); }
-  20% { transform: translateX(-6px) rotate(-4deg); }
-  40% { transform: translateX(6px) rotate(4deg); }
-  60% { transform: translateX(-4px) rotate(-2deg); }
-  80% { transform: translateX(3px) rotate(1deg); }
+  20% { transform: translateX(-5px) rotate(-3deg); }
+  40% { transform: translateX(5px) rotate(3deg); }
+  60% { transform: translateX(-3px) rotate(-1.5deg); }
+  80% { transform: translateX(2px) rotate(1deg); }
 }
 .ms-shake { animation: ms-shake 600ms ease-in-out both; }
 
@@ -194,21 +175,19 @@ body::after {
 }
 .ms-blink { transform-box: fill-box; transform-origin: center; animation: ms-blink 4.2s infinite; }
 
-@keyframes ms-splash {
-  0%   { transform: translate(0, 0) scale(1); opacity: 1; }
-  100% { transform: translate(var(--dx), var(--dy)) scale(0.4); opacity: 0; }
-}
-.ms-splash { animation: ms-splash 900ms cubic-bezier(.2,.7,.4,1) forwards; }
-
 @keyframes ms-pulse {
-  0%   { box-shadow: 0 0 0 0 rgba(232, 70, 58, 0.7); }
-  100% { box-shadow: 0 0 0 10px rgba(232, 70, 58, 0); }
+  0%   { box-shadow: 0 0 0 0 rgba(255, 79, 31, 0.6); }
+  100% { box-shadow: 0 0 0 9px rgba(255, 79, 31, 0); }
 }
 .ms-pulse { animation: ms-pulse 1.6s ease-out infinite; }
 
-@keyframes ms-draw { to { stroke-dashoffset: 0; } }
+@keyframes ms-drift {
+  0%, 100% { transform: translate(0, 0); }
+  33% { transform: translate(1.5px, -2px); }
+  66% { transform: translate(-1.5px, 1.5px); }
+}
 
-/* Range slider: a putting line with a golf ball for a thumb */
+/* Range slider: a thin line with your dot as the thumb */
 .ms-range {
   -webkit-appearance: none;
   appearance: none;
@@ -218,56 +197,47 @@ body::after {
   cursor: pointer;
 }
 .ms-range::-webkit-slider-runnable-track {
-  height: 18px;
+  height: 6px;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--color-coral) var(--fill, 50%), rgba(247, 241, 227, 0.16) var(--fill, 50%));
-  border: 3px solid var(--color-ink);
+  background: linear-gradient(90deg, var(--color-accent) var(--fill, 50%), rgba(22, 20, 15, 0.12) var(--fill, 50%));
 }
 .ms-range::-moz-range-track {
-  height: 12px;
+  height: 6px;
   border-radius: 999px;
-  background: rgba(247, 241, 227, 0.16);
-  border: 3px solid var(--color-ink);
+  background: rgba(22, 20, 15, 0.12);
 }
 .ms-range::-moz-range-progress {
-  height: 12px;
+  height: 6px;
   border-radius: 999px;
-  background: var(--color-coral);
+  background: var(--color-accent);
 }
 .ms-range::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 42px;
-  height: 42px;
-  margin-top: -15px;
+  width: 34px;
+  height: 34px;
+  margin-top: -14px;
   border-radius: 50%;
-  background:
-    radial-gradient(circle at 35% 35%, #fff 0 30%, transparent 31%),
-    radial-gradient(circle at 62% 40%, rgba(11, 31, 23, 0.14) 0 6%, transparent 7%),
-    radial-gradient(circle at 45% 62%, rgba(11, 31, 23, 0.14) 0 6%, transparent 7%),
-    radial-gradient(circle at 68% 66%, rgba(11, 31, 23, 0.14) 0 6%, transparent 7%),
-    var(--color-foam);
-  border: 3px solid var(--color-ink);
-  box-shadow: 0 4px 0 var(--color-ink);
+  background: var(--color-accent);
+  border: 4px solid var(--color-card);
+  box-shadow: 0 6px 16px -6px rgba(255, 79, 31, 0.9);
 }
 .ms-range::-moz-range-thumb {
-  width: 36px;
-  height: 36px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  background: var(--color-foam);
-  border: 3px solid var(--color-ink);
-  box-shadow: 0 4px 0 var(--color-ink);
+  background: var(--color-accent);
+  border: 4px solid var(--color-card);
 }
 .ms-range:focus-visible { outline: none; }
-.ms-range:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--color-sun); outline-offset: 2px; }
+.ms-range:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--color-ink); outline-offset: 2px; }
 
 :focus-visible {
-  outline: 3px solid var(--color-sun);
+  outline: 2.5px solid var(--color-ink);
   outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ms-flow, .ms-flow-slow, .ms-bob, .ms-rise, .ms-ripple, .ms-letter, .ms-pop,
-  .ms-shake, .ms-blink, .ms-splash, .ms-pulse, .ms-flag {
+  .ms-bob, .ms-rise, .ms-ripple, .ms-pop, .ms-shake, .ms-blink, .ms-pulse {
     animation: none !important;
   }
 }

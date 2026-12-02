@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import Ball from "@/components/Ball";
+import Dot from "@/components/Dot";
 import YourVerdict from "@/components/YourVerdict";
 import { getRound, whoPhrase } from "@/lib/questions";
 import { lastFinishedRound } from "@/lib/schedule";
@@ -17,12 +17,12 @@ function Histogram({ rows, topN }: { rows: Row[]; topN: number }) {
           return (
             <div key={r.answer} className="flex-1 flex flex-col justify-end h-full">
               <div
-                className={`relative w-full rounded-t-md ${isTop ? "bg-sun" : "bg-foam/55"}`}
+                className={`relative w-full rounded-t-[3px] ${isTop ? "bg-ink" : "bg-ink/25"}`}
                 style={{ height: `${Math.max(3, (r.pct / max) * 100)}%` }}
                 title={`${r.label}: ${r.pct}%`}
               >
                 {isTop && (
-                  <span className="absolute -top-5 left-1/2 -translate-x-1/2 text-xs font-extrabold text-sun tabular-nums">
+                  <span className="absolute -top-5 left-1/2 -translate-x-1/2 text-xs font-semibold text-ink tabular-nums">
                     {r.pct}%
                   </span>
                 )}
@@ -31,9 +31,9 @@ function Histogram({ rows, topN }: { rows: Row[]; topN: number }) {
           );
         })}
       </div>
-      <div className="flex gap-1 mt-1.5 border-t-2 border-foam/20 pt-1.5">
+      <div className="flex gap-1 mt-1.5 border-t border-ink/15 pt-1.5">
         {rows.map((r) => (
-          <span key={r.answer} className={`flex-1 text-center text-[11px] font-bold tabular-nums ${r.n === topN ? "text-sun" : "text-foam/60"}`}>
+          <span key={r.answer} className={`flex-1 text-center text-[11px] tabular-nums ${r.n === topN ? "font-semibold text-ink" : "text-ink/45"}`}>
             {r.tick}
           </span>
         ))}
@@ -45,12 +45,12 @@ function Histogram({ rows, topN }: { rows: Row[]; topN: number }) {
 function BackBar() {
   return (
     <div className="flex items-center h-10 pr-12">
-      <Link href="/" aria-label="Back to home" className="h-10 w-10 -ml-2 grid place-items-center rounded-full text-foam/70 hover:text-foam">
+      <Link href="/" aria-label="Back to home" className="h-10 w-10 -ml-2.5 grid place-items-center rounded-full text-ink/50 hover:text-ink">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="M15 5l-7 7 7 7" />
         </svg>
       </Link>
-      <p className="flex-1 text-center eyebrow text-foam/60">Yesterday</p>
+      <p className="flex-1 text-center eyebrow text-ink/45">Yesterday</p>
     </div>
   );
 }
@@ -65,13 +65,13 @@ export default async function YesterdayPage() {
         <BackBar />
         <div className="flex-1 flex flex-col items-center justify-center text-center">
           <div className="ms-bob">
-            <Ball mood="idle" size={92} />
+            <Dot mood="idle" size={92} />
           </div>
           <h1 className="display mt-6 text-5xl">No results yet</h1>
-          <p className="mt-3 font-semibold text-foam/75 text-balance max-w-xs">
+          <p className="mt-3 text-ink/60 text-balance max-w-xs">
             Today&apos;s answers become the first results at midnight. Play now so your answers count.
           </p>
-          <Link href="/" className="btn btn-coral mt-8 px-10 py-4 text-xl">
+          <Link href="/" className="btn btn-accent mt-8 px-10 py-4 text-xl">
             Play today&apos;s round
           </Link>
         </div>
@@ -89,17 +89,17 @@ export default async function YesterdayPage() {
       <BackBar />
 
       <header className="mt-3">
-        <p className="hand text-xl text-coral-soft -rotate-2">yesterday on the course…</p>
-        <h1 className="display text-[3.4rem] mt-1">Round {round} results</h1>
+        <p className="hand text-xl text-accent -rotate-1">yesterday in the crowd…</p>
+        <h1 className="display text-[3.6rem] mt-1">Round {round}, <span className="italic">final</span></h1>
         {players > 0 && (
-          <p className="mt-2 font-semibold text-foam/75">
-            <b className="text-foam tabular-nums">{players.toLocaleString()}</b> people played
+          <p className="mt-2 text-ink/60">
+            <b className="font-semibold text-ink tabular-nums">{players.toLocaleString()}</b> people played
           </p>
         )}
       </header>
 
       {stats.length === 0 ? (
-        <p className="mt-10 text-center font-bold text-foam/70">Nobody played this round. The course was empty.</p>
+        <p className="mt-10 text-center text-ink/60">Nobody played this round. The room was empty.</p>
       ) : (
         <>
           {/* Your own final verdict, if you played */}
@@ -107,11 +107,11 @@ export default async function YesterdayPage() {
 
           {/* Hero stat */}
           {landslide && (
-            <section className="ms-pop mt-6 rounded-[1.75rem] bg-foam text-ink sticker p-5" style={{ ["--r" as string]: "-1.5deg" }}>
-              <p className="eyebrow text-ink/50">Landslide</p>
-              <p className="display text-[5.5rem] text-coral leading-none mt-1">{landslide.byCount[0].pct}%</p>
-              <p className="display text-[1.9rem] mt-1 text-balance">{whoPhrase(landslide.q, landslide.byCount[0].answer)}</p>
-              <p className="mt-2 font-semibold text-ink/60">
+            <section className="ms-rise mt-7 rounded-[1.75rem] bg-ink text-paper p-6">
+              <p className="eyebrow text-paper/50">Landslide</p>
+              <p className="display text-[6rem] text-accent leading-none mt-2">{landslide.byCount[0].pct}%</p>
+              <p className="display text-[2rem] mt-1 text-balance">{whoPhrase(landslide.q, landslide.byCount[0].answer)}</p>
+              <p className="mt-3 text-paper/55">
                 {landslide.q.emoji} {landslide.q.prompt}
               </p>
             </section>
@@ -120,21 +120,21 @@ export default async function YesterdayPage() {
           {/* Superlatives */}
           <div className="mt-4 grid grid-cols-2 gap-3">
             {closest && (
-              <div className="rounded-[1.4rem] bg-ink/45 ring-1 ring-foam/15 p-4">
-                <p className="eyebrow text-sun">Closest fight</p>
-                <p className="display text-3xl mt-2">
+              <div className="card !rounded-[1.25rem] p-4">
+                <p className="eyebrow text-ink/45">Closest fight</p>
+                <p className="display text-[2.1rem] mt-2">
                   {closest.byCount[0].pct}–{closest.byCount[1].pct}
                 </p>
-                <p className="mt-1 text-sm font-semibold text-foam/75 leading-snug">
+                <p className="mt-1 text-sm text-ink/60 leading-snug">
                   {closest.byCount[0].label} vs {closest.byCount[1].label}
                 </p>
               </div>
             )}
             {rarest && (
-              <div className="rounded-[1.4rem] bg-ink/45 ring-1 ring-foam/15 p-4">
-                <p className="eyebrow text-coral-soft">Rarest</p>
-                <p className="display text-3xl mt-2">{rarest.r.pct}%</p>
-                <p className="mt-1 text-sm font-semibold text-foam/75 leading-snug">
+              <div className="card !rounded-[1.25rem] p-4">
+                <p className="eyebrow text-accent">Rarest</p>
+                <p className="display text-[2.1rem] mt-2">{rarest.r.pct}%</p>
+                <p className="mt-1 text-sm text-ink/60 leading-snug">
                   {whoPhrase(rarest.s.q, rarest.r.answer)} 💀
                 </p>
               </div>
@@ -142,16 +142,16 @@ export default async function YesterdayPage() {
           </div>
 
           {/* Every question */}
-          <h2 className="display text-3xl mt-9">Every question</h2>
+          <h2 className="display text-[2.2rem] mt-10">Every question</h2>
           <div className="mt-3 space-y-4">
             {stats.map((s) => {
               const topN = s.byCount[0].n;
               const shown = s.q.kind === "slider" ? s.rows : s.byCount;
               return (
-                <section key={s.q.id} className="rounded-[1.5rem] bg-ink/45 ring-1 ring-foam/10 p-5">
+                <section key={s.q.id} className="card p-5">
                   <div className="flex gap-3 items-start">
                     <span className="text-2xl leading-none" aria-hidden>{s.q.emoji}</span>
-                    <h3 className="font-extrabold text-lg leading-tight">{s.q.prompt}</h3>
+                    <h3 className="font-semibold text-[17px] leading-tight">{s.q.prompt}</h3>
                   </div>
                   {s.q.kind === "slider" ? (
                     <Histogram rows={s.rows} topN={topN} />
@@ -161,12 +161,12 @@ export default async function YesterdayPage() {
                       const isTop = row.n === topN;
                       return (
                         <li key={row.answer}>
-                          <div className="flex justify-between text-sm font-bold">
-                            <span className={isTop ? "text-foam" : "text-foam/70"}>{row.label}</span>
-                            <span className={`tabular-nums ${isTop ? "text-sun" : "text-foam/70"}`}>{row.pct}%</span>
+                          <div className="flex justify-between text-sm">
+                            <span className={isTop ? "font-semibold text-ink" : "text-ink/65"}>{row.label}</span>
+                            <span className={`tabular-nums ${isTop ? "font-semibold text-ink" : "text-ink/55"}`}>{row.pct}%</span>
                           </div>
-                          <div className="mt-1 h-2 rounded-full bg-ink/50 overflow-hidden">
-                            <div className={`h-full rounded-full ${isTop ? "bg-sun" : "bg-foam/60"}`} style={{ width: `${Math.max(1.5, row.pct)}%` }} />
+                          <div className="mt-1.5 h-1.5 rounded-full bg-ink/[0.07] overflow-hidden">
+                            <div className={`h-full rounded-full ${isTop ? "bg-ink" : "bg-ink/30"}`} style={{ width: `${Math.max(1.5, row.pct)}%` }} />
                           </div>
                         </li>
                       );
@@ -180,7 +180,7 @@ export default async function YesterdayPage() {
         </>
       )}
 
-      <Link href="/" className="btn btn-coral mt-9 py-4 text-xl">
+      <Link href="/" className="btn btn-accent mt-9 py-4 text-xl">
         Play today&apos;s round
       </Link>
     </div>

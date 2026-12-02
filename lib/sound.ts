@@ -43,59 +43,55 @@ export function playTap() {
   osc.stop(t + 0.16);
 }
 
-/** Tee shot: a crisp "thwack" (short bright noise burst + woody knock). */
-export function playSplash() {
+/** The crowd pouring in: a soft, rising hush of filtered noise. */
+export function playLaunch() {
   const a = audio();
   if (!a) return;
   const t = a.currentTime;
-
-  const len = Math.floor(a.sampleRate * 0.12);
+  const len = Math.floor(a.sampleRate * 1.1);
   const buf = a.createBuffer(1, len, a.sampleRate);
   const data = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 6);
+  for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
   const noise = a.createBufferSource();
   noise.buffer = buf;
-  const hp = a.createBiquadFilter();
-  hp.type = "highpass";
-  hp.frequency.value = 1400;
-  const ng = a.createGain();
-  ng.gain.value = 0.5;
-  noise.connect(hp).connect(ng).connect(a.destination);
+  const bp = a.createBiquadFilter();
+  bp.type = "bandpass";
+  bp.frequency.setValueAtTime(900, t);
+  bp.frequency.exponentialRampToValueAtTime(2600, t + 0.9);
+  bp.Q.value = 0.7;
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.06, t + 0.35);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 1.05);
+  noise.connect(bp).connect(g).connect(a.destination);
   noise.start(t);
-
-  const osc = a.createOscillator();
-  const og = a.createGain();
-  osc.type = "triangle";
-  osc.frequency.setValueAtTime(420, t);
-  osc.frequency.exponentialRampToValueAtTime(160, t + 0.08);
-  og.gain.setValueAtTime(0.0001, t);
-  og.gain.exponentialRampToValueAtTime(0.3, t + 0.005);
-  og.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
-  osc.connect(og).connect(a.destination);
-  osc.start(t);
-  osc.stop(t + 0.14);
 }
 
-/** Ball drops in the cup: a hollow "plunk" and a little rattle. */
-export function playCup() {
+/** Your dot lands: a warm little pop. */
+export function playLand() {
   const a = audio();
   if (!a) return;
   const t = a.currentTime;
-  const hit = (at: number, freq: number, vol: number) => {
-    const o = a.createOscillator();
-    const g = a.createGain();
-    o.type = "sine";
-    o.frequency.setValueAtTime(freq, t + at);
-    o.frequency.exponentialRampToValueAtTime(freq * 0.7, t + at + 0.09);
-    g.gain.setValueAtTime(0.0001, t + at);
-    g.gain.exponentialRampToValueAtTime(vol, t + at + 0.004);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + at + 0.1);
-    o.connect(g).connect(a.destination);
-    o.start(t + at);
-    o.stop(t + at + 0.12);
-  };
-  hit(0, 330, 0.28);
-  hit(0.09, 520, 0.12);
-  hit(0.15, 480, 0.08);
-  hit(0.19, 500, 0.05);
+  const o = a.createOscillator();
+  const g = a.createGain();
+  o.type = "sine";
+  o.frequency.setValueAtTime(740, t);
+  o.frequency.exponentialRampToValueAtTime(380, t + 0.12);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.25, t + 0.006);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+  o.connect(g).connect(a.destination);
+  o.start(t);
+  o.stop(t + 0.2);
+
+  const o2 = a.createOscillator();
+  const g2 = a.createGain();
+  o2.type = "triangle";
+  o2.frequency.setValueAtTime(1480, t + 0.05);
+  g2.gain.setValueAtTime(0.0001, t + 0.05);
+  g2.gain.exponentialRampToValueAtTime(0.06, t + 0.056);
+  g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+  o2.connect(g2).connect(a.destination);
+  o2.start(t + 0.05);
+  o2.stop(t + 0.18);
 }

@@ -25,51 +25,42 @@ export function compareAnswer(answer: string, counts: Counts): AnswerResult {
   return { answer, counts, total, pct, isTop: mine > 0 && mine === max };
 }
 
-/** Where an answer "lands" on the course, by how common it was. */
-export type Surface = { key: "fairway" | "rough" | "sand" | "water"; name: string; emoji: string; color: string };
+/** How common an answer was: with the crowd, in the minority, or rare. */
+export type Level = { key: "crowd" | "minority" | "rare"; name: string; emoji: string };
 
-export const SURFACES: Record<Surface["key"], Surface> = {
-  fairway: { key: "fairway", name: "Fairway", emoji: "⛳", color: "#8fd17f" },
-  rough: { key: "rough", name: "Rough", emoji: "🌾", color: "#3f9150" },
-  sand: { key: "sand", name: "Sand trap", emoji: "🏖️", color: "#ecd9a3" },
-  water: { key: "water", name: "Water hazard", emoji: "🌊", color: "#5cb8de" },
+export const LEVELS: Record<Level["key"], Level> = {
+  crowd: { key: "crowd", name: "With the crowd", emoji: "🫂" },
+  minority: { key: "minority", name: "In the minority", emoji: "🚶" },
+  rare: { key: "rare", name: "Rare answer", emoji: "🦄" },
 };
 
-type SurfaceInput = Pick<AnswerResult, "pct" | "isTop"> & { counts?: Counts; topPct?: number };
-
-/**
- * Where an answer lands, relative to the most popular answer:
- * ⛳ fairway = the most common · 🌾 rough = close behind (60%+ as popular as the top answer)
- * 🏖️ sand = well behind · 🌊 water = rare (under 10% of everyone)
- */
-export function surfaceFor(r: SurfaceInput): Surface {
-  if (r.isTop) return SURFACES.fairway;
-  if (r.pct < 10) return SURFACES.water;
-  const total = r.counts ? totalOf(r.counts) : 0;
-  const top = r.topPct ?? (r.counts && total ? Math.round((Math.max(...Object.values(r.counts)) / total) * 100) : 50);
-  return top > 0 && r.pct / top >= 0.6 ? SURFACES.rough : SURFACES.sand;
+/** 🫂 the most common answer · 🚶 a smaller group · 🦄 rare (under 10% of everyone) */
+export function levelFor(r: Pick<AnswerResult, "pct" | "isTop">): Level {
+  if (r.isTop) return LEVELS.crowd;
+  if (r.pct >= 10) return LEVELS.minority;
+  return LEVELS.rare;
 }
 
-export function answerEmoji(r: SurfaceInput): string {
-  return surfaceFor(r).emoji;
+export function answerEmoji(r: Pick<AnswerResult, "pct" | "isTop">): string {
+  return levelFor(r).emoji;
 }
 
-/** The round's fun label, by how many of your answers were the most common one. */
+/** The round's role, by how many of your answers were the most common one. */
 export type Tier = {
   name: string;
-  /** "a " for "You're a Water Hazard", "" for "You're Par for the Course" */
-  article: "a " | "";
+  /** "an NPC", "a Plot Twist", "the Final Boss" */
+  article: "a " | "an " | "the ";
   line: string;
-  mood: "idle" | "happy" | "ok" | "nervous" | "shook" | "cool";
+  mood: "idle" | "happy" | "ok" | "nervous" | "shook" | "cool" | "npc" | "sly" | "boss";
 };
 
 export const TIERS: Tier[] = [
-  { name: "Hole in One", article: "a ", line: "Nobody has ever played it like you.", mood: "cool" }, // 0 with the crowd
-  { name: "Water Hazard", article: "a ", line: "Splash. You went your own way.", mood: "shook" }, // 1
-  { name: "Sand Trapper", article: "a ", line: "You keep ending up somewhere weird.", mood: "nervous" }, // 2
-  { name: "Weekend Golfer", article: "a ", line: "Normal, with the occasional slice.", mood: "ok" }, // 3
-  { name: "Fairway Finder", article: "a ", line: "Straight down the middle, mostly.", mood: "happy" }, // 4
-  { name: "Par for the Course", article: "", line: "Textbook. Totally expected.", mood: "idle" }, // 5
+  { name: "Final Boss", article: "the ", line: "Nobody is ready for you.", mood: "boss" }, // 0 with the crowd
+  { name: "Main Character", article: "the ", line: "The camera follows you.", mood: "cool" }, // 1
+  { name: "Plot Twist", article: "a ", line: "Nobody saw your answers coming.", mood: "sly" }, // 2
+  { name: "Side Character", article: "a ", line: "Strong supporting role energy.", mood: "happy" }, // 3
+  { name: "Background Extra", article: "a ", line: "You'd blend into any crowd scene.", mood: "idle" }, // 4
+  { name: "NPC", article: "an ", line: "Default settings. No notes.", mood: "npc" }, // 5
 ];
 
 export function tierFor(withCrowd: number): Tier {

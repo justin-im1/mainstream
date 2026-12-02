@@ -1,24 +1,24 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Ball from "./Ball";
+import MiniCrowd from "./MiniCrowd";
 import RippleButton from "./RippleButton";
 
 const STEPS = [
   {
-    mood: "idle" as const,
-    title: "Play 5 holes",
-    body: "Each hole is a quick question about your day, your habits, your takes. Tap-only.",
+    result: { pct: 60, isTop: true },
+    title: "Answer 5 quick questions",
+    body: "About your day, your habits, your takes. Tap-only. No right answers.",
   },
   {
-    mood: "happy" as const,
-    title: "See where your ball lands",
-    body: "Most common answer? Fairway ⛳. Fewer people? Rough 🌾, sand 🏖️, or water 🌊.",
+    result: { pct: 18, isTop: false },
+    title: "Watch where you land",
+    body: "Everyone's answers pour in as dots. Yours is the orange one.",
   },
   {
-    mood: "cool" as const,
-    title: "Get your title",
-    body: "Par for the Course or Hole in One? New round every midnight.",
+    result: { pct: 4, isTop: false },
+    title: "Get your role",
+    body: "With the crowd every time? NPC. Never? Final Boss. New questions every midnight.",
   },
 ];
 
@@ -47,27 +47,28 @@ export default function HowToPlay({
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
-      className="m-0 mt-auto w-full max-w-none bg-transparent p-0 backdrop:bg-ink/70 backdrop:backdrop-blur-[2px] open:flex justify-center"
+      className="m-0 mt-auto w-full max-w-none bg-transparent p-0 backdrop:bg-ink/40 backdrop:backdrop-blur-[3px] open:flex justify-center"
       aria-labelledby="howto-title"
     >
-      <div className="ms-rise w-full max-w-md rounded-t-[2rem] bg-foam text-ink text-left px-6 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-        <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-ink/15" />
-        <h2 id="howto-title" className="display text-4xl">How to play</h2>
-        <p className="hand text-xl text-coral -rotate-1 mt-1">no right answers. just you vs. everyone.</p>
-        <ol className="mt-5 space-y-4">
+      <div className="ms-rise w-full max-w-md rounded-t-[2rem] bg-card text-ink text-left px-7 pt-4 pb-[max(1.75rem,env(safe-area-inset-bottom))]">
+        <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-ink/15" />
+        <h2 id="howto-title" className="display text-[2.6rem]">
+          How it <span className="italic">works</span>
+        </h2>
+        <ol className="mt-6 space-y-5">
           {STEPS.map((s, i) => (
             <li key={i} className="flex gap-4 items-center">
-              <div className="shrink-0 grid place-items-center h-16 w-16 rounded-2xl bg-ink/[0.06]">
-                <Ball mood={s.mood} size={38} />
+              <div className="shrink-0 grid place-items-center h-14 w-14">
+                <MiniCrowd result={s.result} size={50} />
               </div>
               <div>
-                <p className="font-extrabold text-lg leading-tight">{s.title}</p>
-                <p className="text-ink/70 font-medium leading-snug">{s.body}</p>
+                <p className="font-semibold text-[17px] leading-tight">{s.title}</p>
+                <p className="text-ink/60 leading-snug mt-0.5">{s.body}</p>
               </div>
             </li>
           ))}
         </ol>
-        <RippleButton onClick={onClose} className="btn btn-coral mt-7 w-full py-4 text-xl">
+        <RippleButton onClick={onClose} className="btn btn-ink mt-8 w-full py-4 text-lg">
           {cta}
         </RippleButton>
       </div>

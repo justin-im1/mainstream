@@ -4,21 +4,21 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Countdown from "./Countdown";
-import Ball, { type Mood } from "./Ball";
+import Dot, { type Mood } from "./Dot";
+import MiniCrowd from "./MiniCrowd";
 import RippleButton from "./RippleButton";
-import CourseMap from "./CourseMap";
-import Scorecard from "./Scorecard";
 import { getProgress } from "@/lib/client-store";
 import { summarize, toYou, type RoundSummary } from "@/lib/round-summary";
-import { TOTAL_ROUNDS } from "@/lib/questions";
-import { playSplash } from "@/lib/sound";
+import { QUESTIONS_PER_ROUND, TOTAL_ROUNDS } from "@/lib/questions";
+import { levelFor } from "@/lib/scoring";
+import { playLand } from "@/lib/sound";
 
-/** The ball's face on the results screen comes from the round's tier. */
+/** Your dot's face on the results screen comes from the round's role. */
 export function moodForSummary(s: Pick<RoundSummary, "tier">): Mood {
   return s.tier.mood;
 }
 
-function useCountUp(target: number, ms = 1100, delay = 450) {
+function useCountUp(target: number, ms = 1100, delay = 650) {
   const [v, setV] = useState(0);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -53,7 +53,7 @@ export default function ResultsView({ round }: { round: number }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read localStorage after hydration
     setS(sum);
     router.prefetch("/share");
-    const t = setTimeout(playSplash, 400);
+    const t = setTimeout(playLand, 450);
     return () => clearTimeout(t);
   }, [round, router]);
 
@@ -63,82 +63,113 @@ export default function ResultsView({ round }: { round: number }) {
 
   return (
     <div className="flex-1 flex flex-col">
-      <div className="flex items-center justify-between h-10 pr-12">
-        <Link href="/" aria-label="Back to home" className="h-10 w-10 -ml-2 grid place-items-center rounded-full text-foam/70 hover:text-foam">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden>
+      <div className="flex items-center h-10 pr-12">
+        <Link href="/" aria-label="Back to home" className="h-10 w-10 -ml-2.5 grid place-items-center rounded-full text-ink/50 hover:text-ink">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
         </Link>
-        <p className="eyebrow text-foam/60">{round === TOTAL_ROUNDS ? "Final round" : `Round ${round}`} · done</p>
-        <span className="w-8" />
+        <p className="flex-1 text-center eyebrow text-ink/45">
+          {round === TOTAL_ROUNDS ? "Final round" : `Round ${round}`} · complete
+        </p>
       </div>
 
-      {/* Your tier */}
-      <section className="mt-3 text-center">
-        <div className="ms-pop inline-block" style={{ animationDelay: "100ms" }}>
-          <Ball mood={moodForSummary(s)} size={92} />
+      {/* Your role */}
+      <section className="mt-8">
+        <div className="flex items-end justify-between">
+          <p className="hand text-xl text-accent -rotate-1 ms-rise" style={{ animationDelay: "150ms" }}>
+            today you&apos;re {s.tier.article.trim()}…
+          </p>
+          <div className="ms-pop -mb-1" style={{ animationDelay: "350ms" }}>
+            <Dot mood={moodForSummary(s)} size={72} />
+          </div>
         </div>
-        <p className="hand mt-1 text-xl text-coral-soft -rotate-2 ms-rise" style={{ animationDelay: "250ms" }}>
-          today you&apos;re…
-        </p>
-        <h1 className="display text-[3.5rem] mt-1 text-balance ms-pop" style={{ animationDelay: "380ms" }}>
-          {s.tier.article ? <span className="text-[0.55em] text-foam/70">a </span> : null}
+        <h1 className="display text-[4.4rem] leading-[0.9] mt-3 text-balance ms-rise" style={{ animationDelay: "250ms" }}>
           {s.tier.name}
         </h1>
-        <p className="mt-2 font-semibold text-foam/80 ms-rise" style={{ animationDelay: "480ms" }}>
+        <p className="mt-3 text-lg text-ink/65 ms-rise" style={{ animationDelay: "400ms" }}>
           {s.tier.line}
         </p>
       </section>
 
-      {/* Scorecard */}
-      <section className="ms-rise mt-6 rounded-[1.25rem] bg-foam sticker overflow-hidden" style={{ animationDelay: "580ms" }}>
-        <Scorecard items={s.answered} />
+      {/* Your five, as tiny crowds */}
+      <section className="card ms-rise mt-8 px-5 pt-5 pb-4" style={{ animationDelay: "500ms" }}>
+        <div className="flex justify-between">
+          {s.answered.map((a) => (
+            <div key={a.questionId} className="flex flex-col items-center gap-1.5">
+              <MiniCrowd result={a.result} size={50} />
+              <span className="display text-[1.2rem] tabular-nums leading-none">{a.result.pct}%</span>
+            </div>
+          ))}
+        </div>
+        <p className="mt-4 pt-3 border-t border-ink/10 text-sm text-ink/55 flex justify-between">
+          <span>
+            With the crowd on <b className="text-ink font-semibold">{s.withCrowd}</b> of {QUESTIONS_PER_ROUND}
+          </span>
+          <span>{s.emojis}</span>
+        </p>
       </section>
 
       {/* Receipts */}
-      <section className="ms-rise mt-5 space-y-3" style={{ animationDelay: "680ms" }}>
-        <div className="rounded-[1.25rem] bg-ink/45 ring-1 ring-foam/15 p-4">
-          <p className="eyebrow text-coral-soft">Your rarest shot</p>
-          <p className="display text-[1.65rem] mt-1.5 text-balance">
-            You&apos;re in the <span className="text-coral tabular-nums">{rarePct}%</span> who {rare.who}
+      <section className="ms-rise mt-8 space-y-6" style={{ animationDelay: "620ms" }}>
+        <div>
+          <p className="eyebrow text-accent">Your rarest answer</p>
+          <p className="display text-[2rem] mt-2 text-balance">
+            You&apos;re in the <span className="text-accent tabular-nums">{rarePct}%</span> who {rare.who}.
           </p>
         </div>
         {s.commonest && (
-          <div className="rounded-[1.25rem] bg-ink/45 ring-1 ring-foam/15 p-4">
-            <p className="eyebrow text-fairway">Right down the fairway</p>
-            <p className="font-semibold text-foam/85 mt-1.5 leading-snug">
-              Just like <b className="text-foam">{s.commonest.result.pct}%</b> of people, you {toYou(s.commonest.who)}.
+          <div>
+            <p className="eyebrow text-ink/45">Your most normal answer</p>
+            <p className="mt-2 text-[17px] text-ink/75 leading-snug">
+              Just like <b className="text-ink font-semibold">{s.commonest.result.pct}%</b> of people, you {toYou(s.commonest.who)}.
             </p>
           </div>
         )}
       </section>
 
-      {/* Course map */}
-      <section className="mt-7">
-        <div className="flex items-baseline justify-between">
-          <h2 className="display text-3xl">Your round</h2>
-          <span className="hand text-lg text-foam/60">hole by hole</span>
-        </div>
-        <div className="mt-3 rounded-[1.75rem] bg-ink/45 ring-1 ring-foam/10 px-2 py-4">
-          <CourseMap items={s.answered} />
-        </div>
+      {/* Every answer */}
+      <section className="mt-9">
+        <h2 className="display text-[1.9rem]">Your answers</h2>
+        <ul className="mt-3 divide-y divide-ink/10 border-y border-ink/10">
+          {s.answered.map((a) => {
+            const level = levelFor(a.result);
+            return (
+              <li key={a.questionId} className="flex items-center gap-3 py-3">
+                <span className="text-xl w-7 text-center" aria-hidden>
+                  {a.emoji}
+                </span>
+                <span className="flex-1 min-w-0">
+                  <span className="block truncate font-semibold">{a.label}</span>
+                  <span className="block truncate text-xs text-ink/50">{a.prompt}</span>
+                </span>
+                <span className="text-right">
+                  <span className="block display text-[1.3rem] tabular-nums leading-none">{a.result.pct}%</span>
+                  <span className="block text-[11px] text-ink/50 mt-0.5" title={level.name}>
+                    {level.emoji} same as you
+                  </span>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
       </section>
 
-      <RippleButton onClick={() => router.push("/share")} className="btn btn-coral mt-8 w-full py-5 text-2xl">
-        Share your round
+      <RippleButton onClick={() => router.push("/share")} className="btn btn-accent mt-9 w-full py-[1.15rem] text-xl">
+        Share your result
       </RippleButton>
       {round > 1 && (
-        <Link href="/yesterday" className="btn btn-foam mt-4 w-full py-3.5 text-lg">
+        <Link href="/yesterday" className="btn btn-ghost mt-3 w-full py-3.5">
           Yesterday&apos;s results
         </Link>
       )}
 
-      <p className="mt-8 text-center font-semibold text-foam/75">
+      <p className="mt-7 text-center text-sm text-ink/55">
         {round === TOTAL_ROUNDS ? (
-          "That was the final round. Thanks for playing!"
+          "That was the final round. Thanks for playing."
         ) : (
           <>
-            Next round tees off in <Countdown className="font-extrabold text-foam" />
+            New questions in <Countdown className="font-semibold text-ink" />
           </>
         )}
       </p>

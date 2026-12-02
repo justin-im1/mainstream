@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Countdown from "./Countdown";
-import Ball from "./Ball";
-import { moodForSummary } from "./ResultsView";
+import HomeCrowd from "./HomeCrowd";
 import HowToPlay from "./HowToPlay";
+import MiniCrowd from "./MiniCrowd";
 import RippleButton from "./RippleButton";
 import { getProgress } from "@/lib/client-store";
 import { summarize, type RoundSummary } from "@/lib/round-summary";
@@ -58,118 +58,85 @@ export default function HomePlay({
 
   return (
     <>
-      {/* Hero: your ball, on a tee on the green */}
-      <div className="relative mx-auto mt-3 mb-2 h-44 w-56 grid place-items-center">
-        <svg viewBox="0 0 220 60" className="absolute bottom-1 left-0 w-full" aria-hidden>
-          <ellipse cx="110" cy="40" rx="100" ry="17" fill="#8fd17f" fillOpacity="0.28" />
-          <ellipse cx="110" cy="40" rx="70" ry="11" fill="#8fd17f" fillOpacity="0.3" />
-          <ellipse cx="110" cy="38" rx="20" ry="4" fill="#0b1f17" fillOpacity="0.35" />
-          {/* tee peg */}
-          <path d="M101 22 H119 L113 28 V38 Q110 41 107 38 V28 Z" fill="#ffcd4a" stroke="#0b1f17" strokeWidth="2" strokeLinejoin="round" />
-        </svg>
-        <div className="ms-bob relative -mt-6">
-          <Ball mood={done ? moodForSummary(done) : "idle"} size={96} label="Your golf ball" />
-        </div>
-        {state.kind === "fresh" && (
-          <span className="hand absolute -right-8 top-6 rotate-[8deg] text-lg text-coral-soft">
-            that&apos;s you!
-            <svg viewBox="0 0 40 30" className="absolute -left-7 top-4 w-8" aria-hidden>
-              <path d="M36 4 C 26 6, 14 12, 6 24 M6 24 l2 -9 M6 24 l9 -3" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-            </svg>
-          </span>
-        )}
+      <div className="mt-8">
+        <HomeCrowd mood={done ? done.tier.mood : "idle"} note={state.kind === "fresh"} />
       </div>
 
-      {/* Live counter + streak */}
-      <div className="mb-5 flex flex-wrap items-center justify-center gap-2">
-      <div className="inline-flex items-center gap-2.5 rounded-full bg-ink/40 ring-1 ring-foam/15 px-4 py-2 text-sm font-semibold">
-        <span className="ms-pulse h-2.5 w-2.5 rounded-full bg-coral" />
-        {players > 0 ? (
-          <span>
-            <b className="font-extrabold text-foam tabular-nums">{players.toLocaleString()}</b>{" "}
-            <span className="text-foam/75">{players === 1 ? "golfer" : "golfers"} teed off today</span>
-          </span>
-        ) : (
-          <span className="text-foam/80">Be the first on the course today</span>
-        )}
-      </div>
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+        <span className="inline-flex items-center gap-2 text-ink/70">
+          <span className="ms-pulse h-2 w-2 rounded-full bg-accent" />
+          {players > 0 ? (
+            <span>
+              <b className="font-semibold text-ink tabular-nums">{players.toLocaleString()}</b>{" "}
+              {players === 1 ? "person" : "people"} played today
+            </span>
+          ) : (
+            <span>Be the first to play today</span>
+          )}
+        </span>
         {streak >= 2 && (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-sun text-ink px-3 py-2 text-sm font-extrabold whitespace-nowrap">
-            <svg viewBox="0 0 12 16" width="10" height="14" aria-hidden>
-              <line x1="2" y1="1.5" x2="2" y2="15" stroke="#0b1f17" strokeWidth="1.8" strokeLinecap="round" />
-              <path d="M2 1.5 L11 5 L2 8.5 Z" fill="#e8463a" />
-            </svg>
+          <span className="inline-flex items-center gap-1.5 font-semibold text-ink/70">
+            <span className="h-2 w-2 rounded-full bg-ink" />
             {streak}-day streak
           </span>
         )}
       </div>
 
       {done ? (
-        <div className="ms-rise">
-          <div className="rounded-[1.75rem] bg-foam text-ink p-5 sticker text-left">
-            <p className="eyebrow text-ink/55">Today you&apos;re {done.tier.article.trim()}</p>
-            <p className="display text-[2.4rem] mt-1 text-balance">{done.tier.name}</p>
-            {done.rarest && (
-              <p className="mt-1.5 font-semibold text-ink/65 leading-snug">
-                Rarest shot: you&apos;re in the <b className="text-coral">{done.rarest.result.pct}%</b> who {done.rarest.who}.
-              </p>
-            )}
-            <div className="mt-3 flex items-end justify-between">
-              <p className="text-2xl tracking-[0.12em]">{done.emojis}</p>
-              <p className="font-extrabold text-ink/60 text-sm">with the crowd {done.withCrowd}/5</p>
+        <div className="ms-rise mt-6">
+          <div className="card p-6">
+            <p className="eyebrow text-ink/45">Today you&apos;re {done.tier.article.trim()}</p>
+            <p className="display text-[3.1rem] mt-2">{done.tier.name}</p>
+            <p className="mt-2 text-ink/60">{done.tier.line}</p>
+            <div className="mt-5 flex justify-between">
+              {done.answered.map((a) => (
+                <MiniCrowd key={a.questionId} result={a.result} size={46} />
+              ))}
             </div>
           </div>
-          <div className="mt-6 grid grid-cols-2 gap-3">
-            <RippleButton onClick={() => router.push("/results")} className="btn btn-foam py-4 text-lg">
-              Your round
+          <div className="mt-5 grid grid-cols-2 gap-3">
+            <RippleButton onClick={() => router.push("/results")} className="btn btn-ink py-4 text-[17px]">
+              Your results
             </RippleButton>
-            <RippleButton onClick={() => router.push("/share")} className="btn btn-coral py-4 text-lg">
+            <RippleButton onClick={() => router.push("/share")} className="btn btn-accent py-4 text-[17px]">
               Share
             </RippleButton>
           </div>
-          <p className="mt-6 text-foam/75 font-semibold">
-            Next round tees off in <Countdown className="font-extrabold text-foam" />
+          <p className="mt-5 text-center text-sm text-ink/55">
+            New questions in <Countdown className="font-semibold text-ink" />
           </p>
         </div>
       ) : (
-        <div className="ms-rise" style={{ animationDelay: "120ms" }}>
+        <div className="ms-rise mt-6" style={{ animationDelay: "120ms" }}>
           <RippleButton
             onClick={start}
             disabled={state.kind === "loading"}
-            className="btn btn-coral w-full py-5 text-[1.7rem]"
+            className="btn btn-accent w-full py-[1.15rem] text-xl"
           >
-            {state.kind === "partway" ? `Keep playing · Hole ${state.next}` : "Tee off"}
-            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            {state.kind === "partway" ? `Keep going · Question ${state.next}` : "Play today's five"}
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M5 12h14M13 6l6 6-6 6" />
             </svg>
           </RippleButton>
-          <p className="mt-4 text-foam/70 font-medium">
-            5 questions · See how you compare
-          </p>
+          <p className="mt-3 text-center text-sm text-ink/55">Answer honestly. See where you land.</p>
         </div>
       )}
 
       {yesterday && (
-        <Link
-          href="/yesterday"
-          className="group mt-8 flex items-center gap-3 rounded-2xl bg-ink/40 ring-1 ring-foam/15 px-4 py-3 text-left hover:bg-ink/55 transition"
-        >
+        <Link href="/yesterday" className="group card mt-6 flex items-center gap-3 px-5 py-4 hover:shadow-lg transition">
           <span className="flex-1 min-w-0">
-            <span className="eyebrow text-sun block">Yesterday&apos;s results</span>
-            <span className="block font-bold text-foam leading-snug mt-0.5">{yesterday}</span>
+            <span className="eyebrow text-accent block">Yesterday&apos;s results</span>
+            <span className="display block text-[1.45rem] leading-tight mt-1">{yesterday}</span>
           </span>
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-foam/70 group-hover:translate-x-0.5 transition" aria-hidden>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-ink/40 group-hover:translate-x-0.5 transition" aria-hidden>
             <path d="M5 12h14M13 6l6 6-6 6" />
           </svg>
         </Link>
       )}
 
-      <div className={`mt-auto ${yesterday ? "pt-4" : "pt-8"} flex items-center justify-center gap-2.5 whitespace-nowrap`}>
-        <button
-          onClick={() => setHowto("info")}
-          className="rounded-full bg-ink/40 ring-1 ring-foam/20 px-4 py-2 text-sm font-bold text-foam hover:bg-ink/60 transition"
-        >
-          How to play
+      <div className="mt-auto pt-8 flex justify-center">
+        <button onClick={() => setHowto("info")} className="btn btn-ghost px-5 py-2.5 text-sm">
+          How it works
         </button>
       </div>
 
