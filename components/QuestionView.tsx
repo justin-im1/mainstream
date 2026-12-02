@@ -5,15 +5,15 @@ import { useEffect, useState } from "react";
 import RippleButton from "./RippleButton";
 import ProgressDots from "./ProgressDots";
 import { castVote, getProgress, saveAnswer } from "@/lib/client-store";
-import { answerLabel, QUESTIONS_PER_ROUND, type Question } from "@/lib/questions";
-import { scoreAnswer } from "@/lib/scoring";
+import { answerLabel, formatTime, QUESTIONS_PER_ROUND, type Question } from "@/lib/questions";
+import { compareAnswer } from "@/lib/scoring";
 
 const HINTS = [
-  "what would most people say?",
-  "go with your gut… or the crowd's",
-  "don't overthink it",
-  "be normal. you can do it.",
-  "last one. make it count.",
+  "be honest. no right answers.",
+  "nobody's judging (much)",
+  "just tell the truth",
+  "quick, don't overthink it",
+  "last one!",
 ];
 
 export default function QuestionView({
@@ -45,7 +45,7 @@ export default function QuestionView({
     setError(null);
     try {
       const res = await castVote(question.id, answer);
-      saveAnswer(round, question.id, scoreAnswer(res.answer, res.counts));
+      saveAnswer(round, question.id, compareAnswer(res.answer, res.counts));
       router.push(revealHref);
     } catch (e) {
       setPicked(null);
@@ -66,7 +66,7 @@ export default function QuestionView({
           {question.emoji}
         </div>
         <p className="hand text-xl text-coral-soft -rotate-2 leading-tight">
-          question {number} of {QUESTIONS_PER_ROUND}
+          hole {number} of {QUESTIONS_PER_ROUND}
           <br />
           <span className="text-foam/60 text-lg">{HINTS[number - 1]}</span>
         </p>
@@ -78,12 +78,7 @@ export default function QuestionView({
 
       {question.kind === "slider" ? (
         <div className="ms-rise flex-1 flex flex-col" style={{ animationDelay: "120ms" }}>
-          <div className="text-center">
-            <span className="display text-[6.5rem] tabular-nums text-foam">
-              {question.max === slider && question.maxLabel ? question.maxLabel : slider}
-            </span>
-            {question.unit && <span className="display text-4xl text-foam/60 ml-2">{question.unit}</span>}
-          </div>
+          <SliderValue question={question} value={slider} />
           <input
             type="range"
             min={question.min}
@@ -108,7 +103,7 @@ export default function QuestionView({
             data-pressed={picked ? "true" : undefined}
             className="btn btn-coral mt-auto w-full py-5 text-2xl"
           >
-            {picked ? "Dropping in…" : "Lock it in"}
+            {picked ? "Swinging…" : "Lock it in"}
           </RippleButton>
         </div>
       ) : question.kind === "binary" ? (
@@ -173,6 +168,33 @@ export default function QuestionView({
           {error}
         </p>
       )}
+    </div>
+  );
+}
+
+function SliderValue({ question, value }: { question: Extract<Question, { kind: "slider" }>; value: number }) {
+  const edge =
+    (value === question.max && question.maxLabel) || (value === question.min && question.minLabel) || null;
+  if (edge) {
+    return (
+      <div className="text-center h-[6.5rem] flex items-center justify-center">
+        <span className="display text-[3.6rem] text-foam">{edge}</span>
+      </div>
+    );
+  }
+  if (question.format === "time") {
+    const t = formatTime(value);
+    return (
+      <div className="text-center h-[6.5rem] flex items-center justify-center">
+        <span className="display text-[6.5rem] tabular-nums text-foam">{t.time}</span>
+        <span className="display text-4xl text-foam/60 ml-2 self-end mb-3">{t.ampm}</span>
+      </div>
+    );
+  }
+  return (
+    <div className="text-center h-[6.5rem] flex items-center justify-center">
+      <span className="display text-[6.5rem] tabular-nums text-foam">{value}</span>
+      {question.unit && <span className="display text-4xl text-foam/60 ml-2 self-end mb-3">{question.unit}</span>}
     </div>
   );
 }

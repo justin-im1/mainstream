@@ -1,22 +1,11 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import Droplet from "@/components/Droplet";
-import { getRound, answerLabel, validAnswers, type Question } from "@/lib/questions";
+import Ball from "@/components/Ball";
+import YourVerdict from "@/components/YourVerdict";
+import { getRound, whoPhrase } from "@/lib/questions";
 import { lastFinishedRound } from "@/lib/schedule";
 import { getCounts, getPlayerCount } from "@/lib/db";
-import { totalOf, type Counts } from "@/lib/scoring";
-
-type Row = { answer: string; label: string; n: number; pct: number };
-type Stat = { q: Question; total: number; rows: Row[]; byCount: Row[] };
-
-function stat(q: Question, counts: Counts): Stat {
-  const total = totalOf(counts);
-  const rows = validAnswers(q)
-    .map((a) => ({ answer: a, label: answerLabel(q, a), n: counts[a] ?? 0 }))
-    .filter((r) => q.kind !== "slider" || r.n > 0)
-    .map((r) => ({ ...r, pct: total ? Math.round((r.n / total) * 100) : 0 }));
-  return { q, total, rows, byCount: [...rows].sort((a, b) => b.n - a.n) };
-}
+import { roundStats, superlatives, type Row } from "@/lib/yesterday";
 
 function Histogram({ rows, topN }: { rows: Row[]; topN: number }) {
   const max = Math.max(...rows.map((r) => r.pct), 1);
@@ -45,7 +34,7 @@ function Histogram({ rows, topN }: { rows: Row[]; topN: number }) {
       <div className="flex gap-1 mt-1.5 border-t-2 border-foam/20 pt-1.5">
         {rows.map((r) => (
           <span key={r.answer} className={`flex-1 text-center text-[11px] font-bold tabular-nums ${r.n === topN ? "text-sun" : "text-foam/60"}`}>
-            {r.answer}
+            {r.tick}
           </span>
         ))}
       </div>
@@ -76,11 +65,11 @@ export default async function YesterdayPage() {
         <BackBar />
         <div className="flex-1 flex flex-col items-center justify-center text-center">
           <div className="ms-bob">
-            <Droplet mood="idle" size={92} />
+            <Ball mood="idle" size={92} />
           </div>
           <h1 className="display mt-6 text-5xl">No results yet</h1>
           <p className="mt-3 font-semibold text-foam/75 text-balance max-w-xs">
-            Today&apos;s answers become the first results at midnight. Play now so your drop counts.
+            Today&apos;s answers become the first results at midnight. Play now so your answers count.
           </p>
           <Link href="/" className="btn btn-coral mt-8 px-10 py-4 text-xl">
             Play today&apos;s round
@@ -90,26 +79,17 @@ export default async function YesterdayPage() {
     );
   }
 
-  const qs = getRound(round)!;
-  const ids = qs.map((q) => q.id);
+  const ids = getRound(round)!.map((q) => q.id);
   const [counts, players] = await Promise.all([getCounts(ids), getPlayerCount(ids)]);
-  const stats = qs.map((q) => stat(q, counts[q.id] ?? {})).filter((s) => s.total > 0);
-
-  const landslide = [...stats].sort((a, b) => b.byCount[0].pct - a.byCount[0].pct)[0];
-  const choices = stats.filter((s) => s.q.kind !== "slider" && s.byCount.length > 1);
-  const closest = [...choices]
-    .filter((s) => s !== landslide)
-    .sort((a, b) => a.byCount[0].pct - a.byCount[1].pct - (b.byCount[0].pct - b.byCount[1].pct))[0];
-  const rarest = choices
-    .flatMap((s) => s.rows.filter((r) => r.n > 0).map((r) => ({ s, r })))
-    .sort((a, b) => a.r.pct - b.r.pct)[0];
+  const stats = roundStats(round, counts);
+  const { landslide, closest, rarest } = superlatives(stats);
 
   return (
     <div className="flex-1 flex flex-col">
       <BackBar />
 
       <header className="mt-3">
-        <p className="hand text-xl text-coral-soft -rotate-2">yesterday in the river…</p>
+        <p className="hand text-xl text-coral-soft -rotate-2">yesterday on the course…</p>
         <h1 className="display text-[3.4rem] mt-1">Round {round} results</h1>
         {players > 0 && (
           <p className="mt-2 font-semibold text-foam/75">
@@ -119,15 +99,18 @@ export default async function YesterdayPage() {
       </header>
 
       {stats.length === 0 ? (
-        <p className="mt-10 text-center font-bold text-foam/70">Nobody played this round. The river ran dry.</p>
+        <p className="mt-10 text-center font-bold text-foam/70">Nobody played this round. The course was empty.</p>
       ) : (
         <>
+          {/* Your own final verdict, if you played */}
+          <YourVerdict round={round} counts={counts} />
+
           {/* Hero stat */}
           {landslide && (
             <section className="ms-pop mt-6 rounded-[1.75rem] bg-foam text-ink sticker p-5" style={{ ["--r" as string]: "-1.5deg" }}>
               <p className="eyebrow text-ink/50">Landslide</p>
               <p className="display text-[5.5rem] text-coral leading-none mt-1">{landslide.byCount[0].pct}%</p>
-              <p className="display text-[1.9rem] mt-1 text-balance">said &ldquo;{landslide.byCount[0].label}&rdquo;</p>
+              <p className="display text-[1.9rem] mt-1 text-balance">{whoPhrase(landslide.q, landslide.byCount[0].answer)}</p>
               <p className="mt-2 font-semibold text-ink/60">
                 {landslide.q.emoji} {landslide.q.prompt}
               </p>
@@ -152,7 +135,7 @@ export default async function YesterdayPage() {
                 <p className="eyebrow text-coral-soft">Rarest</p>
                 <p className="display text-3xl mt-2">{rarest.r.pct}%</p>
                 <p className="mt-1 text-sm font-semibold text-foam/75 leading-snug">
-                  said &ldquo;{rarest.r.label}&rdquo; 💀
+                  {whoPhrase(rarest.s.q, rarest.r.answer)} 💀
                 </p>
               </div>
             )}

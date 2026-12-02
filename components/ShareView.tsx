@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import Droplet from "./Droplet";
+import Ball from "./Ball";
 import RippleButton from "./RippleButton";
-import RiverMap from "./RiverMap";
-import { moodForScore } from "./ResultsView";
+import Scorecard from "./Scorecard";
+import { APP_NAME, TAGLINE } from "@/lib/brand";
+import { moodForSummary } from "./ResultsView";
 import { getProgress } from "@/lib/client-store";
 import { shareText, summarize, type RoundSummary } from "@/lib/round-summary";
 
@@ -60,27 +61,40 @@ export default function ShareView({ round }: { round: number }) {
       {/* The card */}
       <div className="ms-pop mt-3 rounded-[2rem] bg-foam text-ink sticker overflow-hidden" style={{ ["--r" as string]: "-1deg" }}>
         <div className="px-6 pt-5 flex items-center justify-between">
-          <span className="display text-[2rem] lowercase">mainstream</span>
-          <span className="rounded-full bg-coral text-foam px-3 py-1 font-extrabold text-sm">#{s.round}</span>
+          <span className="display text-[2rem] lowercase">{APP_NAME}</span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-ink text-foam px-3 py-1 font-extrabold text-sm">
+            <svg viewBox="0 0 14 20" width="9" height="13" aria-hidden>
+              <line x1="2" y1="1.5" x2="2" y2="19" stroke="#f7f1e3" strokeWidth="2" />
+              <path d="M2 1.5 L12.5 5 L2 8.5 Z" fill="#e8463a" />
+            </svg>
+            Round {s.round}
+          </span>
         </div>
 
         <div className="px-6 mt-4 flex items-center gap-4">
-          <Droplet mood={moodForScore(s.totalScore)} size={64} />
+          <div className="shrink-0">
+            <Ball mood={moodForSummary(s)} size={64} />
+          </div>
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-ink/50">I&apos;m</p>
-            <p className="display text-[2.3rem]">{s.title.name}</p>
+            <p className="eyebrow text-ink/50">Today I&apos;m {s.tier.article.trim()}</p>
+            <p className="display text-[2.3rem] text-balance">{s.tier.name}</p>
           </div>
         </div>
+        <p className="px-6 mt-2 font-bold text-ink/65">{s.tier.line}</p>
 
-        <p className="px-6 mt-4 text-[2.6rem] tracking-[0.08em]">{s.emojis}</p>
-
-        {/* mini river on dark water */}
-        <div className="mt-4 mx-3 rounded-[1.4rem] bg-gradient-to-b from-deep to-sea px-1 py-2">
-          <RiverMap items={s.answered} animate={false} compact />
+        <div className="mt-4 mx-4 rounded-xl border-[3px] border-ink overflow-hidden">
+          <Scorecard items={s.answered} compact />
         </div>
 
-        <div className="px-6 py-4 flex items-center justify-between font-extrabold">
-          <span className="tabular-nums">{s.totalScore} pts</span>
+        {s.rarest && (
+          <p className="px-6 mt-4 font-bold leading-snug text-ink/80">
+            <span className="eyebrow text-coral block mb-1">Rarest shot</span>
+            I&apos;m in the <b className="text-coral">{s.rarest.result.pct}%</b> who {s.rarest.who}.
+          </p>
+        )}
+
+        <div className="px-6 py-4 mt-1 flex items-center justify-between font-extrabold text-sm">
+          <span className="text-ink/55">{TAGLINE}</span>
           <span className="text-ink/55">{host}</span>
         </div>
       </div>

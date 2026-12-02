@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { DropletShape, moodFor } from "./Droplet";
+import { BallShape, moodFor } from "./Ball";
 import { answerLabel, type Question } from "@/lib/questions";
-import type { AnswerResult } from "@/lib/scoring";
-import { playSplash } from "@/lib/sound";
+import { surfaceFor, type AnswerResult } from "@/lib/scoring";
+import { playCup, playSplash } from "@/lib/sound";
 
 type Stream = { key: string; label: string; count: number; isYou: boolean };
 
@@ -101,7 +101,7 @@ function layout(streams: Stream[], total: number): Laid[] {
       r,
       path: `M${a},0 L${a},${Y_SPLIT} C${a},${ym} ${l},${ym} ${l},${Y_BOTTOM} L${l},${Y_END} L${r},${Y_END} L${r},${Y_BOTTOM} C${r},${ym} ${b},${ym} ${b},${Y_SPLIT} L${b},0 Z`,
       flow: `M${cs},0 L${cs},${Y_SPLIT} C${cs},${ym} ${cb},${ym} ${cb},${Y_BOTTOM} L${cb},${Y_END}`,
-      center: `M${cs},-30 L${cs},${Y_SPLIT} C${cs},${ym} ${cb},${ym} ${cb},${Y_BOTTOM} L${cb},${Y_END - 12}`,
+      center: `M${cs},-30 L${cs},${Y_SPLIT} C${cs},${ym} ${cb},${ym} ${cb},${Y_BOTTOM} L${cb},${Y_END - 16}`,
     };
   });
 }
@@ -192,6 +192,7 @@ export default function SplitRiver({
       ring(endRipple, Math.min(1, Math.max(0, (t - 1900) / 700)), Math.max(22, (you.r - you.l) / 2 + 10));
       if (t >= 1900 && !finished) {
         finished = true;
+        playCup();
         setLanded(true);
         onDoneRef.current?.();
       }
@@ -204,6 +205,10 @@ export default function SplitRiver({
   const youEndX = (you.l + you.r) / 2;
   const entryX = (you.a + you.b) / 2;
   const mood = landed ? moodFor(result) : "idle";
+  const maxCount = Math.max(...streams.map((s) => s.count));
+  const topPct = Math.max(...streams.filter((s) => s.key !== "__other").map((s) => s.pct));
+  const colorOf = (s: Laid) => surfaceFor({ pct: s.pct, isTop: s.count === maxCount && s.key !== "__other", topPct }).color;
+  const CUP_Y = Y_END - 14;
 
   return (
     <svg
@@ -223,9 +228,14 @@ export default function SplitRiver({
         <mask id={`sr-mask-${uid}`} maskUnits="userSpaceOnUse" x="-20" y="-40" width={W + 40} height={H + 80}>
           <rect x="-20" y="-40" width={W + 40} height={H + 80} fill={`url(#sr-fade-${uid})`} />
         </mask>
+        {/* mowing stripes */}
+        <pattern id={`sr-mow-${uid}`} width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+          <rect width="9" height="18" fill="#fff" fillOpacity="0.09" />
+        </pattern>
+        {/* your lane's outline fades in after the split */}
         <linearGradient id={`sr-you-${uid}`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2={Y_BOTTOM}>
-          <stop offset={Y_SPLIT / Y_BOTTOM} stopColor="#f5efe0" />
-          <stop offset={(Y_SPLIT + 60) / Y_BOTTOM} stopColor="#ff5d4a" />
+          <stop offset={Y_SPLIT / Y_BOTTOM} stopColor="#e8463a" stopOpacity="0" />
+          <stop offset={(Y_SPLIT + 50) / Y_BOTTOM} stopColor="#e8463a" stopOpacity="1" />
         </linearGradient>
       </defs>
 
@@ -233,29 +243,40 @@ export default function SplitRiver({
         <g mask={`url(#sr-mask-${uid})`}>
           {/* sticker shadow */}
           <g transform="translate(3 5)">
-            <rect x={W / 2 - SRC_W / 2} y="0" width={SRC_W} height={Y_SPLIT + 4} fill="#081536" fillOpacity="0.55" />
+            <rect x={W / 2 - SRC_W / 2} y="0" width={SRC_W} height={Y_SPLIT + 4} fill="#000" fillOpacity="0.35" />
             {streams.map((s) => (
-              <path key={`sh-${s.key}`} d={s.path} fill="#081536" fillOpacity="0.55" />
+              <path key={`sh-${s.key}`} d={s.path} fill="#000" fillOpacity="0.35" />
             ))}
           </g>
-          {/* seam filler for the source river */}
-          <rect x={W / 2 - SRC_W / 2 + 1} y="0" width={SRC_W - 2} height={Y_SPLIT + 4} fill="#f5efe0" />
+          {/* the tee box everyone starts from */}
+          <rect x={W / 2 - SRC_W / 2 + 1} y="0" width={SRC_W - 2} height={Y_SPLIT + 4} fill="#6dbb64" />
           {streams.map((s) => (
-            <path key={s.key} d={s.path} fill={s.isYou ? `url(#sr-you-${uid})` : "#f5efe0"} />
+            <path key={s.key} d={s.path} fill={colorOf(s)} />
           ))}
+          <rect x={W / 2 - SRC_W / 2} y="0" width={SRC_W} height={Y_SPLIT + 4} fill={`url(#sr-mow-${uid})`} />
+          {streams.map((s) => (
+            <path key={`m-${s.key}`} d={s.path} fill={`url(#sr-mow-${uid})`} />
+          ))}
+          {/* your lane outline */}
+          <path d={you.path} fill="none" stroke={`url(#sr-you-${uid})`} strokeWidth="4" strokeLinejoin="round" />
+          {/* shot tracer: red on your lane, faint chalk on the others */}
           {streams.map((s) => (
             <path
               key={`f-${s.key}`}
               d={s.flow}
               fill="none"
-              stroke={s.isYou ? "#fff8ef" : "#0e2e73"}
-              strokeOpacity={s.isYou ? 0.55 : 0.16}
-              strokeWidth={Math.max(1.2, Math.min(3, (s.r - s.l) / 5))}
-              strokeDasharray="14 22"
+              stroke={s.isYou ? "#e8463a" : "#0b1f17"}
+              strokeOpacity={s.isYou ? 0.95 : 0.15}
+              strokeWidth={s.isYou ? 3.5 : Math.max(1.2, Math.min(2.5, (s.r - s.l) / 6))}
+              strokeDasharray={s.isYou ? "2 8" : "10 22"}
               strokeLinecap="round"
               className="ms-flow"
             />
           ))}
+          {/* the cup + flag at the end of your lane */}
+          <ellipse cx={youEndX} cy={CUP_Y} rx="11" ry="5" fill="#0b1f17" />
+          <line x1={youEndX} y1={CUP_Y} x2={youEndX} y2={CUP_Y - 46} stroke="#f7f1e3" strokeWidth="2.5" strokeLinecap="round" />
+          <path d={`M${youEndX} ${CUP_Y - 46} L${youEndX + 20} ${CUP_Y - 39} L${youEndX} ${CUP_Y - 32} Z`} fill="#e8463a" className="ms-flag" />
           {streams.map((s) =>
             s.r - s.l >= 30 || s.isYou ? (
               <text
@@ -264,8 +285,8 @@ export default function SplitRiver({
                 y={Y_END + 30}
                 textAnchor="middle"
                 className="display"
-                style={{ fontSize: s.isYou ? 26 : 20 }}
-                fill={s.isYou ? "#ff9a8a" : "#f5efe0"}
+                style={{ fontSize: s.isYou ? 25 : 19 }}
+                fill={s.isYou ? "#ff9c8f" : "#f7f1e3"}
                 fillOpacity={s.isYou ? 1 : 0.85}
               >
                 {s.pct}%
@@ -284,7 +305,7 @@ export default function SplitRiver({
                 y={Y_END + 50}
                 textAnchor="middle"
                 style={{ fontSize: 12.5, fontWeight: 700 }}
-                fill={s.isYou ? "#ff9a8a" : "#f5efe0"}
+                fill={s.isYou ? "#ff9c8f" : "#f7f1e3"}
                 fillOpacity={s.isYou ? 0.95 : 0.6}
               >
                 {text}
@@ -294,27 +315,26 @@ export default function SplitRiver({
         </g>
       </g>
 
-      {/* splash particles */}
+      {/* tee-shot dust */}
       {splashed && (
         <g transform={`translate(${entryX} 40)`}>
           {SPLASH.map(([dx, dy], i) => (
             <circle
               key={i}
-              r={i % 2 ? 3.5 : 5}
-              fill={i % 3 === 0 ? "#ff9a8a" : "#f5efe0"}
+              r={i % 2 ? 3 : 4.5}
+              fill={i % 3 === 0 ? "#8fd17f" : i % 3 === 1 ? "#f7f1e3" : "#ecd9a3"}
               className="ms-splash"
               style={{ ["--dx" as string]: `${dx}px`, ["--dy" as string]: `${dy}px`, animationDelay: `${i * 15}ms` }}
             />
           ))}
-          <ellipse rx="40" ry="8" fill="none" stroke="#f5efe0" strokeWidth="2.5" className="ms-splash" style={{ ["--dx" as string]: "0px", ["--dy" as string]: "0px" }} />
         </g>
       )}
-      <circle ref={endRippleRef} cx={youEndX} cy={Y_END - 12} r="0" fill="none" stroke="#fff8ef" strokeWidth="3" opacity="0" />
+      <circle ref={endRippleRef} cx={youEndX} cy={CUP_Y} r="0" fill="none" stroke="#f7f1e3" strokeWidth="3" opacity="0" />
 
       <path ref={pathRef} d={you.center} fill="none" stroke="none" />
       <g ref={dropRef} transform={`translate(${entryX} -30)`}>
-        <g transform="translate(-17 -36) scale(0.34)">
-          <DropletShape mood={mood} id={`sr-${uid}`} blink={false} halo />
+        <g transform="translate(-15 -24) scale(0.3)">
+          <BallShape mood={mood} id={`sr-${uid}`} blink={false} />
         </g>
       </g>
     </svg>

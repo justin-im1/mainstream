@@ -10,14 +10,18 @@ export function moodFor(r: Pick<AnswerResult, "pct" | "isTop" | "total">): Mood 
   return "shook";
 }
 
-const INK = "#081536";
-const BODY = "M50 6 C50 6 13 52 13 77 A37 37 0 0 0 87 77 C87 52 50 6 50 6 Z";
+const INK = "#0b1f17";
+
+// A dimpled golf ball, centered at (50, 74), radius 40, in a 100×120 box.
+const DIMPLES: [number, number][] = [
+  [30, 52], [44, 44], [60, 45], [73, 55], [22, 70], [80, 72], [27, 100], [74, 100], [50, 108], [37, 61], [64, 60],
+];
 
 /**
- * The drop, as raw SVG children (viewBox 0 0 100 120, origin top-left).
+ * The golf ball, as raw SVG children (viewBox 0 0 100 120, origin top-left).
  * Use inside any <svg>. `id` keeps gradient ids unique.
  */
-export function DropletShape({
+export function BallShape({
   mood = "idle",
   id,
   blink = true,
@@ -26,27 +30,28 @@ export function DropletShape({
   mood?: Mood;
   id: string;
   blink?: boolean;
-  /** cream outline so the drop stays visible on coral backgrounds */
+  /** cream outline so the ball stays visible on busy backgrounds */
   halo?: boolean;
 }) {
   return (
     <g>
       <defs>
-        <radialGradient id={`dg-${id}`} cx="0.35" cy="0.45" r="0.75">
-          <stop offset="0" stopColor="#ff8a73" />
-          <stop offset="0.7" stopColor="#ff5d4a" />
-          <stop offset="1" stopColor="#e0402e" />
+        <radialGradient id={`bg-${id}`} cx="0.38" cy="0.36" r="0.75">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="0.7" stopColor="#f3eee2" />
+          <stop offset="1" stopColor="#d9d2c0" />
         </radialGradient>
       </defs>
-      {halo && <path d={BODY} fill="#f5efe0" stroke="#f5efe0" strokeWidth="16" strokeLinejoin="round" />}
-      {/* body */}
-      <path d={BODY} fill={`url(#dg-${id})`} stroke={INK} strokeWidth="4.5" strokeLinejoin="round" />
+      {halo && <circle cx="50" cy="74" r="40" fill="#f7f1e3" stroke="#f7f1e3" strokeWidth="14" />}
+      <circle cx="50" cy="74" r="40" fill={`url(#bg-${id})`} stroke={INK} strokeWidth="4.5" />
+      {DIMPLES.map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r="2.6" fill={INK} opacity="0.1" />
+      ))}
       {/* shine */}
-      <path d="M31 62 C33 50 40 40 45 33" fill="none" stroke="#fff6ea" strokeWidth="5" strokeLinecap="round" opacity="0.85" />
-      <circle cx="28" cy="72" r="3" fill="#fff6ea" opacity="0.85" />
+      <path d="M28 62 C 30 52, 38 44, 46 41" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity="0.95" />
       {/* cheeks */}
-      <ellipse cx="27" cy="90" rx="6" ry="3.5" fill="#ff2f6e" opacity="0.28" />
-      <ellipse cx="73" cy="90" rx="6" ry="3.5" fill="#ff2f6e" opacity="0.28" />
+      <ellipse cx="27" cy="90" rx="6" ry="3.5" fill="#e8463a" opacity="0.25" />
+      <ellipse cx="73" cy="90" rx="6" ry="3.5" fill="#e8463a" opacity="0.25" />
 
       <Face mood={mood} blink={blink} />
     </g>
@@ -122,7 +127,7 @@ function Face({ mood, blink }: { mood: Mood; blink: boolean }) {
   }
 }
 
-export default function Droplet({
+export default function Ball({
   mood = "idle",
   size = 96,
   className = "",
@@ -133,7 +138,7 @@ export default function Droplet({
   className?: string;
   label?: string;
 }) {
-  const id = `d${mood}${size}`;
+  const id = `b${mood}${size}`;
   return (
     <svg
       viewBox="0 0 100 120"
@@ -145,7 +150,7 @@ export default function Droplet({
       aria-hidden={label ? undefined : true}
       style={{ overflow: "visible" }}
     >
-      <DropletShape mood={mood} id={id} />
+      <BallShape mood={mood} id={id} />
     </svg>
   );
 }

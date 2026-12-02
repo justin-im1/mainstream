@@ -4,23 +4,21 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Countdown from "./Countdown";
-import Droplet, { type Mood } from "./Droplet";
+import Ball, { type Mood } from "./Ball";
 import RippleButton from "./RippleButton";
-import RiverMap from "./RiverMap";
+import CourseMap from "./CourseMap";
+import Scorecard from "./Scorecard";
 import { getProgress } from "@/lib/client-store";
-import { summarize, type RoundSummary } from "@/lib/round-summary";
-import { TOP_BONUS } from "@/lib/scoring";
-import { QUESTIONS_PER_ROUND, TOTAL_ROUNDS } from "@/lib/questions";
+import { summarize, toYou, type RoundSummary } from "@/lib/round-summary";
+import { TOTAL_ROUNDS } from "@/lib/questions";
 import { playSplash } from "@/lib/sound";
 
-export function moodForScore(score: number): Mood {
-  if (score >= 300) return "happy";
-  if (score >= 200) return "ok";
-  if (score >= 120) return "nervous";
-  return "shook";
+/** The ball's face on the results screen comes from the round's tier. */
+export function moodForSummary(s: Pick<RoundSummary, "tier">): Mood {
+  return s.tier.mood;
 }
 
-function useCountUp(target: number, ms = 1200, delay = 350) {
+function useCountUp(target: number, ms = 1100, delay = 450) {
   const [v, setV] = useState(0);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -44,7 +42,7 @@ function useCountUp(target: number, ms = 1200, delay = 350) {
 export default function ResultsView({ round }: { round: number }) {
   const router = useRouter();
   const [s, setS] = useState<RoundSummary | null>(null);
-  const score = useCountUp(s?.totalScore ?? 0);
+  const rarePct = useCountUp(s?.rarest?.result.pct ?? 0);
 
   useEffect(() => {
     const sum = summarize(round, getProgress(round));
@@ -59,10 +57,9 @@ export default function ResultsView({ round }: { round: number }) {
     return () => clearTimeout(t);
   }, [round, router]);
 
-  if (!s) return <div className="flex-1" />;
+  if (!s || !s.rarest) return <div className="flex-1" />;
 
-  const max = QUESTIONS_PER_ROUND * (100 + TOP_BONUS);
-  const tops = s.answered.filter((a) => a.result.isTop).length;
+  const rare = s.rarest;
 
   return (
     <div className="flex-1 flex flex-col">
@@ -72,70 +69,76 @@ export default function ResultsView({ round }: { round: number }) {
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
         </Link>
-        <p className="eyebrow text-foam/60">
-          {round === TOTAL_ROUNDS ? "Final round" : `Round ${round}`} · done
-        </p>
+        <p className="eyebrow text-foam/60">{round === TOTAL_ROUNDS ? "Final round" : `Round ${round}`} · done</p>
         <span className="w-8" />
       </div>
 
-      {/* Title reveal */}
-      <section className="mt-4 text-center">
+      {/* Your tier */}
+      <section className="mt-3 text-center">
         <div className="ms-pop inline-block" style={{ animationDelay: "100ms" }}>
-          <Droplet mood={moodForScore(s.totalScore)} size={104} />
+          <Ball mood={moodForSummary(s)} size={92} />
         </div>
-        <p className="hand mt-2 text-xl text-coral-soft -rotate-2 ms-rise" style={{ animationDelay: "250ms" }}>
-          today you are…
+        <p className="hand mt-1 text-xl text-coral-soft -rotate-2 ms-rise" style={{ animationDelay: "250ms" }}>
+          today you&apos;re…
         </p>
-        <h1 className="display mt-1 text-[3.6rem] ms-rise text-balance" style={{ animationDelay: "350ms" }}>
-          {s.title.name}
+        <h1 className="display text-[3.5rem] mt-1 text-balance ms-pop" style={{ animationDelay: "380ms" }}>
+          {s.tier.article ? <span className="text-[0.55em] text-foam/70">a </span> : null}
+          {s.tier.name}
         </h1>
-        <p className="mt-2 font-semibold text-foam/75 ms-rise" style={{ animationDelay: "450ms" }}>
-          {s.title.blurb}
+        <p className="mt-2 font-semibold text-foam/80 ms-rise" style={{ animationDelay: "480ms" }}>
+          {s.tier.line}
         </p>
       </section>
 
-      {/* Score strip */}
-      <section className="ms-rise mt-6 rounded-[1.5rem] bg-foam text-ink sticker" style={{ animationDelay: "550ms" }}>
-        <div className="grid grid-cols-2 divide-x-2 divide-ink/10">
-          <div className="py-3 text-center">
-            <p className="display text-[2.6rem] tabular-nums">{score}</p>
-            <p className="text-xs font-bold text-ink/55">of {max} points</p>
-          </div>
-          <div className="py-3 text-center">
-            <p className="display text-[2.6rem] tabular-nums">
-              {tops}
-              <span className="text-2xl text-ink/35">/{QUESTIONS_PER_ROUND}</span>
-            </p>
-            <p className="text-xs font-bold text-ink/55">#1 answers</p>
-          </div>
-        </div>
-        <div className="border-t-2 border-ink/10 py-2.5 text-center text-[1.9rem] tracking-[0.12em]">{s.emojis}</div>
+      {/* Scorecard */}
+      <section className="ms-rise mt-6 rounded-[1.25rem] bg-foam sticker overflow-hidden" style={{ animationDelay: "580ms" }}>
+        <Scorecard items={s.answered} />
       </section>
 
-      {/* River map */}
+      {/* Receipts */}
+      <section className="ms-rise mt-5 space-y-3" style={{ animationDelay: "680ms" }}>
+        <div className="rounded-[1.25rem] bg-ink/45 ring-1 ring-foam/15 p-4">
+          <p className="eyebrow text-coral-soft">Your rarest shot</p>
+          <p className="display text-[1.65rem] mt-1.5 text-balance">
+            You&apos;re in the <span className="text-coral tabular-nums">{rarePct}%</span> who {rare.who}
+          </p>
+        </div>
+        {s.commonest && (
+          <div className="rounded-[1.25rem] bg-ink/45 ring-1 ring-foam/15 p-4">
+            <p className="eyebrow text-fairway">Right down the fairway</p>
+            <p className="font-semibold text-foam/85 mt-1.5 leading-snug">
+              Just like <b className="text-foam">{s.commonest.result.pct}%</b> of people, you {toYou(s.commonest.who)}.
+            </p>
+          </div>
+        )}
+      </section>
+
+      {/* Course map */}
       <section className="mt-7">
         <div className="flex items-baseline justify-between">
-          <h2 className="display text-3xl">Your river</h2>
-          <span className="hand text-lg text-foam/60">main stream ↔ side streams</span>
+          <h2 className="display text-3xl">Your round</h2>
+          <span className="hand text-lg text-foam/60">hole by hole</span>
         </div>
         <div className="mt-3 rounded-[1.75rem] bg-ink/45 ring-1 ring-foam/10 px-2 py-4">
-          <RiverMap items={s.answered} />
+          <CourseMap items={s.answered} />
         </div>
       </section>
 
       <RippleButton onClick={() => router.push("/share")} className="btn btn-coral mt-8 w-full py-5 text-2xl">
-        Share your river
+        Share your round
       </RippleButton>
-      <Link href="/yesterday" className="btn btn-foam mt-4 w-full py-3.5 text-lg">
-        Yesterday&apos;s results
-      </Link>
+      {round > 1 && (
+        <Link href="/yesterday" className="btn btn-foam mt-4 w-full py-3.5 text-lg">
+          Yesterday&apos;s results
+        </Link>
+      )}
 
       <p className="mt-8 text-center font-semibold text-foam/75">
         {round === TOTAL_ROUNDS ? (
-          "That was the final round. Thanks for going with the flow."
+          "That was the final round. Thanks for playing!"
         ) : (
           <>
-            Next river flows in <Countdown className="font-extrabold text-foam" />
+            Next round tees off in <Countdown className="font-extrabold text-foam" />
           </>
         )}
       </p>

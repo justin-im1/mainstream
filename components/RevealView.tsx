@@ -2,18 +2,18 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import Droplet, { moodFor } from "./Droplet";
+import Ball, { moodFor } from "./Ball";
 import ProgressDots from "./ProgressDots";
 import RippleButton from "./RippleButton";
 import SplitRiver, { StreamLegend } from "./SplitRiver";
 import { getProgress } from "@/lib/client-store";
 import { answerLabel, QUESTIONS_PER_ROUND, type Question } from "@/lib/questions";
-import { EARLY_RESULTS_THRESHOLD, revealCopy, TOP_BONUS, type AnswerResult } from "@/lib/scoring";
+import { EARLY_RESULTS_THRESHOLD, revealCopy, surfaceFor, type AnswerResult } from "@/lib/scoring";
 
 const CONFETTI = Array.from({ length: 14 }, (_, i) => {
   const a = (i / 14) * Math.PI * 2;
   const d = 70 + (i % 3) * 30;
-  return { dx: Math.cos(a) * d, dy: Math.sin(a) * d - 30, c: ["#ff5d4a", "#f5efe0", "#ffc845", "#11a3a0"][i % 4] };
+  return { dx: Math.cos(a) * d, dy: Math.sin(a) * d - 30, c: ["#e8463a", "#f7f1e3", "#ffcd4a", "#8fd17f"][i % 4] };
 });
 
 export default function RevealView({
@@ -57,7 +57,8 @@ export default function RevealView({
   if (!result) return <div className="flex-1" />;
 
   const mood = moodFor(result);
-  const copy = revealCopy(result, question.id);
+  const copy = revealCopy(question, result);
+  const surface = surfaceFor(result);
 
   return (
     <div className="flex-1 flex flex-col">
@@ -104,22 +105,20 @@ export default function RevealView({
             }`}
           >
             <div className={done ? "ms-pop" : ""}>
-              <Droplet mood={mood} size={70} />
+              <Ball mood={mood} size={70} />
             </div>
             <div className="min-w-0">
-              <p className="display text-[2.5rem]">{copy.headline}</p>
+              <p className={`display text-balance ${copy.headline.length > 18 ? "text-[1.95rem]" : "text-[2.5rem]"}`}>{copy.headline}</p>
               <p className="font-bold text-ink/70 leading-snug mt-1">{copy.sub}</p>
             </div>
           </div>
         </div>
 
         <div className="mt-4 flex items-center justify-between">
-          <span className="rounded-full bg-sun text-ink px-3.5 py-1.5 font-extrabold tabular-nums sticker !border-2 !shadow-[2px_3px_0_#081536]">
-            +{result.score} pts
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-sun text-ink px-3.5 py-1.5 font-extrabold sticker !border-2 !shadow-[2px_3px_0_#081536]">
+            <span aria-hidden>{surface.emoji}</span> {surface.name}
           </span>
-          {result.isTop ? (
-            <span className="hand text-lg text-sun rotate-[-3deg]">#1 answer! +{TOP_BONUS} bonus</span>
-          ) : result.total < EARLY_RESULTS_THRESHOLD ? (
+          {result.total < EARLY_RESULTS_THRESHOLD ? (
             <span className="text-sm font-bold text-foam/60">
               Early results · {result.total} {result.total === 1 ? "player" : "players"}
             </span>
@@ -133,7 +132,7 @@ export default function RevealView({
         </div>
 
         <RippleButton onClick={() => router.push(nextHref)} className="btn btn-foam mt-8 w-full py-4 text-xl">
-          {isLast ? "See your river" : "Next question"}
+          {isLast ? "See your round" : "Next hole"}
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M5 12h14M13 6l6 6-6 6" />
           </svg>

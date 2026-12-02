@@ -1,3 +1,6 @@
+// How your answer compares to everyone else's. There are no points and no right answers.
+import { answerLabel, type Question } from "./questions";
+
 export type Counts = Record<string, number>;
 
 export type AnswerResult = {
@@ -6,74 +9,115 @@ export type AnswerResult = {
   total: number;
   /** % of players (including you) who gave your answer, 0–100 */
   pct: number;
-  /** Your answer is the #1 answer (ties count) */
+  /** Your answer is the most common answer (ties count) */
   isTop: boolean;
-  /** pct + bonus if #1 */
-  score: number;
 };
-
-export const TOP_BONUS = 10;
 
 export function totalOf(counts: Counts): number {
   return Object.values(counts).reduce((a, b) => a + b, 0);
 }
 
-export function scoreAnswer(answer: string, counts: Counts): AnswerResult {
+export function compareAnswer(answer: string, counts: Counts): AnswerResult {
   const total = totalOf(counts);
   const mine = counts[answer] ?? 0;
   const max = Math.max(0, ...Object.values(counts));
   const pct = total > 0 ? Math.round((mine / total) * 100) : 0;
-  const isTop = mine > 0 && mine === max;
-  return { answer, counts, total, pct, isTop, score: pct + (isTop ? TOP_BONUS : 0) };
+  return { answer, counts, total, pct, isTop: mine > 0 && mine === max };
 }
 
-export function answerEmoji(r: Pick<AnswerResult, "pct" | "isTop">): string {
-  if (r.isTop) return "🌊";
-  if (r.pct >= 10) return "💧";
-  return "🏝️";
-}
+/** Where an answer "lands" on the course, by how common it was. */
+export type Surface = { key: "fairway" | "rough" | "sand" | "water"; name: string; emoji: string; color: string };
 
-export type Title = { emoji: string; name: string; blurb: string };
-
-export const TITLES: { min: number; title: Title }[] = [
-  { min: 300, title: { emoji: "🌊", name: "Totally Mainstream", blurb: "You are the crowd." } },
-  { min: 200, title: { emoji: "🏞️", name: "Going With the Flow", blurb: "You mostly think like everyone else." } },
-  { min: 120, title: { emoji: "💧", name: "Bit of a Trickle", blurb: "You drift off course now and then." } },
-  { min: 0, title: { emoji: "🏝️", name: "Off the Grid", blurb: "Pure chaos. Nobody thinks like you." } },
-];
-
-export function titleFor(totalScore: number): Title {
-  return (TITLES.find((t) => totalScore >= t.min) ?? TITLES[TITLES.length - 1]).title;
-}
-
-const pick = (arr: string[], seed: string) => {
-  let h = 0;
-  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
-  return arr[h % arr.length];
+export const SURFACES: Record<Surface["key"], Surface> = {
+  fairway: { key: "fairway", name: "Fairway", emoji: "⛳", color: "#8fd17f" },
+  rough: { key: "rough", name: "Rough", emoji: "🌾", color: "#3f9150" },
+  sand: { key: "sand", name: "Sand trap", emoji: "🏖️", color: "#ecd9a3" },
+  water: { key: "water", name: "Water hazard", emoji: "🌊", color: "#5cb8de" },
 };
 
-/** Headline + one-liner for the reveal screen. `seed` keeps the joke stable per question. */
-export function revealCopy(r: AnswerResult, seed: string): { headline: string; sub: string } {
-  if (r.total <= 1) return { headline: "First drop!", sub: "Nobody else has answered yet. You are the river." };
-  if (r.isTop)
-    return {
-      headline: `${r.pct}% agree`,
-      sub: pick(["You're in the main stream.", "Certified normal. Congrats?", "The crowd is with you.", "Peak mainstream behavior."], seed),
-    };
-  if (r.pct >= 25)
-    return {
-      headline: `${r.pct}% agree`,
-      sub: pick(["Side stream. Still respectable.", "Not the main stream, but not alone.", "Close, but the crowd went elsewhere."], seed),
-    };
-  if (r.pct >= 10)
-    return {
-      headline: `Only ${r.pct}%`,
-      sub: pick(["A bit of a trickle.", "You and a handful of weirdos.", "Small stream energy."], seed),
-    };
-  return {
-    headline: `Only ${r.pct}% 💀`,
-    sub: pick(["You're on an island.", "Are you… okay?", "Nobody thinks like you. Nobody."], seed),
-  };
+type SurfaceInput = Pick<AnswerResult, "pct" | "isTop"> & { counts?: Counts; topPct?: number };
+
+/**
+ * Where an answer lands, relative to the most popular answer:
+ * ⛳ fairway = the most common · 🌾 rough = close behind (60%+ as popular as the top answer)
+ * 🏖️ sand = well behind · 🌊 water = rare (under 10% of everyone)
+ */
+export function surfaceFor(r: SurfaceInput): Surface {
+  if (r.isTop) return SURFACES.fairway;
+  if (r.pct < 10) return SURFACES.water;
+  const total = r.counts ? totalOf(r.counts) : 0;
+  const top = r.topPct ?? (r.counts && total ? Math.round((Math.max(...Object.values(r.counts)) / total) * 100) : 50);
+  return top > 0 && r.pct / top >= 0.6 ? SURFACES.rough : SURFACES.sand;
+}
+
+export function answerEmoji(r: SurfaceInput): string {
+  return surfaceFor(r).emoji;
+}
+
+/** The round's fun label, by how many of your answers were the most common one. */
+export type Tier = {
+  name: string;
+  /** "a " for "You're a Water Hazard", "" for "You're Par for the Course" */
+  article: "a " | "";
+  line: string;
+  mood: "idle" | "happy" | "ok" | "nervous" | "shook" | "cool";
+};
+
+export const TIERS: Tier[] = [
+  { name: "Hole in One", article: "a ", line: "Nobody has ever played it like you.", mood: "cool" }, // 0 with the crowd
+  { name: "Water Hazard", article: "a ", line: "Splash. You went your own way.", mood: "shook" }, // 1
+  { name: "Sand Trapper", article: "a ", line: "You keep ending up somewhere weird.", mood: "nervous" }, // 2
+  { name: "Weekend Golfer", article: "a ", line: "Normal, with the occasional slice.", mood: "ok" }, // 3
+  { name: "Fairway Finder", article: "a ", line: "Straight down the middle, mostly.", mood: "happy" }, // 4
+  { name: "Par for the Course", article: "", line: "Textbook. Totally expected.", mood: "idle" }, // 5
+];
+
+export function tierFor(withCrowd: number): Tier {
+  return TIERS[Math.max(0, Math.min(TIERS.length - 1, withCrowd))];
+}
+
+/** For sliders: share of people strictly below / above your number. */
+export function percentiles(r: AnswerResult): { below: number; above: number } {
+  const mine = Number(r.answer);
+  let below = 0;
+  let above = 0;
+  for (const [a, n] of Object.entries(r.counts)) {
+    const v = Number(a);
+    if (v < mine) below += n;
+    else if (v > mine) above += n;
+  }
+  const t = r.total || 1;
+  return { below: Math.round((below / t) * 100), above: Math.round((above / t) * 100) };
+}
+
+/** Most common answer(s), by label. */
+export function modeAnswer(counts: Counts): string | null {
+  let best: string | null = null;
+  for (const [a, n] of Object.entries(counts)) if (best === null || n > counts[best]) best = a;
+  return best;
+}
+
+/** Headline + one-liner for the reveal screen. */
+export function revealCopy(q: Question, r: AnswerResult): { headline: string; sub: string } {
+  if (r.total <= 1) return { headline: "First drop!", sub: "Nobody else has answered yet. Check back later." };
+  const label = answerLabel(q, r.answer);
+
+  if (q.kind === "slider") {
+    const mode = modeAnswer(r.counts);
+    const modeText = mode !== null ? answerLabel(q, mode) : label;
+    if (r.isTop) return { headline: `${r.pct}% said ${label}`, sub: "That's the most common answer." };
+    const { below, above } = percentiles(r);
+    const words = q.compare ?? { more: "said more than", less: "said less than" };
+    const line = below >= above ? `You ${words.more} ${below}% of people` : `You ${words.less} ${above}% of people`;
+    return { headline: line, sub: `Most common: ${modeText}. ${r.pct}% said the same as you.` };
+  }
+
+  const said = label.length <= 14 ? `said “${label}”` : "said the same";
+  if (r.isTop && r.pct >= 50) return { headline: `${r.pct}% ${said}`, sub: "You're with the majority." };
+  if (r.isTop) return { headline: `${r.pct}% ${said}`, sub: "The most common answer, barely." };
+  if (r.pct >= 25) return { headline: `${r.pct}% ${said}`, sub: "Not the majority, but plenty of company." };
+  if (r.pct >= 10) return { headline: `Only ${r.pct}% ${said}`, sub: "You're in the minority on this one." };
+  return { headline: `Only ${r.pct}% 💀`, sub: "Rare. Hardly anyone else said this." };
 }
 
 /** Below this many votes, the reveal shows an "early results" note. */

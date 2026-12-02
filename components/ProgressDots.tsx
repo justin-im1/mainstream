@@ -1,9 +1,7 @@
 import Link from "next/link";
 import { QUESTIONS_PER_ROUND } from "@/lib/questions";
 
-const DROP = "M6 0.8 C6 0.8 1 7 1 10.2 A5 5 0 0 0 11 10.2 C11 7 6 0.8 6 0.8 Z";
-
-/** Top bar: close (home) + 5 little drops showing progress. */
+/** Top bar: close (home) + 5 little flags, one per hole. */
 export default function ProgressDots({ current, done = false }: { round?: number; current: number; done?: boolean }) {
   return (
     <div className="flex items-center h-10 pr-12">
@@ -16,24 +14,28 @@ export default function ProgressDots({ current, done = false }: { round?: number
           <path d="M6 6l12 12M18 6L6 18" />
         </svg>
       </Link>
-      <div className="flex-1 flex justify-center gap-2" aria-label={`Question ${current} of ${QUESTIONS_PER_ROUND}`}>
+      <div className="flex-1 flex justify-center items-end gap-2.5" aria-label={`Hole ${current} of ${QUESTIONS_PER_ROUND}`}>
         {Array.from({ length: QUESTIONS_PER_ROUND }, (_, i) => {
           const n = i + 1;
           const isPast = n < current || (done && n === current);
           const isNow = n === current && !done;
+          const flag = isNow ? "#e8463a" : isPast ? "#f7f1e3" : "transparent";
           return (
             <svg
               key={i}
-              viewBox="0 0 12 16"
-              className={`transition-all duration-500 ${isNow ? "h-6 w-[18px]" : "h-[18px] w-[13px] mt-1.5"}`}
+              viewBox="0 0 14 20"
+              className={`transition-all duration-500 ${isNow ? "h-7 w-5" : "h-5 w-3.5"}`}
               aria-hidden
             >
+              <line x1="2" y1="1.5" x2="2" y2="19" stroke="#f7f1e3" strokeOpacity={isNow || isPast ? 1 : 0.4} strokeWidth="1.6" strokeLinecap="round" />
               <path
-                d={DROP}
-                fill={isNow ? "#ff5d4a" : isPast ? "#f5efe0" : "transparent"}
-                stroke={isNow || isPast ? "#081536" : "#f5efe0"}
-                strokeOpacity={isNow || isPast ? 1 : 0.35}
-                strokeWidth={1.4}
+                d="M2 1.5 L12.5 5 L2 8.5 Z"
+                fill={flag}
+                stroke={isNow || isPast ? "none" : "#f7f1e3"}
+                strokeOpacity="0.4"
+                strokeWidth="1.2"
+                strokeLinejoin="round"
+                className={isNow ? "ms-flag" : undefined}
               />
             </svg>
           );

@@ -1,6 +1,8 @@
-# Mainstream 🌊
+# On Par ⛳
 
-A daily game where you try to give the most common answer. *Go with the flow.*
+A daily game: play 5 "holes" (quick questions about your life), then see how you compare to everyone else. *Are you on par?*
+
+The name lives in [`lib/brand.ts`](lib/brand.ts), so changing it is a one-line edit.
 
 Next.js + TypeScript, Supabase for votes, deployed on Vercel.
 
@@ -57,10 +59,10 @@ All questions are in [`lib/questions.ts`](lib/questions.ts). Edit, push, and Ver
 ## Pages (≈13 page views per full play)
 | URL | Screen |
 |---|---|
-| `/` | Home: river, round #, players today, Dive In |
+| `/` | Home: ball on a tee, round #, players today, Tee off |
 | `/play/1`–`/play/5` | Questions |
-| `/play/1/reveal`–`/play/5/reveal` | River reveal per question |
-| `/results` | Score, title, your river |
+| `/play/1/reveal`–`/play/5/reveal` | Course reveal per hole |
+| `/results` | Your title, scorecard, rarest shot, course map |
 | `/share` | Share card |
 | `/yesterday` | Final numbers from the previous round |
 | `/seed?key=…` | Private pre-launch voting for friends |
@@ -75,6 +77,11 @@ from votes where not is_seed group by 1 order by 1;
 select answer, count(*) from votes where question_id = 'r1q1' group by 1 order by 2 desc;
 ```
 
-## Scoring
-Each answer scores the % of players who gave the same answer, +10 if it's the #1 answer (max 550).
-Titles: 🌊 300+ · 🏞️ 200+ · 💧 120+ · 🏝️ under 120 (tune in [`lib/scoring.ts`](lib/scoring.ts)).
+## How results work
+There are no points and no right answers.
+- Each reveal shows the share of people who answered the same as you. Slider questions also say where you fall ("You slept less than 74% of people").
+- Each answer "lands" somewhere on the course, relative to the most popular answer: ⛳ fairway (the most common answer) · 🌾 rough (close behind it) · 🏖️ sand trap (well behind) · 🌊 water hazard (under 10% of everyone).
+- The round's title depends on how many answers were the most common one:
+  5 → Par for the Course · 4 → Fairway Finder · 3 → Weekend Golfer · 2 → Sand Trapper · 1 → Water Hazard · 0 → Hole in One.
+  Edit names and lines in [`lib/scoring.ts`](lib/scoring.ts).
+- The results screen also shows your **rarest shot** ("You're in the 4% who sleep with socks on"). Phrasing comes from each question's `who` field in [`lib/questions.ts`](lib/questions.ts).

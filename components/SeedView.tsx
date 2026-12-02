@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import RippleButton from "./RippleButton";
 import { castVote } from "@/lib/client-store";
+import { APP_NAME } from "@/lib/brand";
 import { answerLabel, type Question } from "@/lib/questions";
 
 const SEED_DONE_KEY = "ms:seed-done";
@@ -108,9 +109,9 @@ export default function SeedView({ seedKey, rounds }: { seedKey: string; rounds:
   return (
     <div className="flex-1 flex flex-col">
       <h1 className="display mt-4 text-5xl">Early access</h1>
-      <p className="hand text-xl text-coral-soft -rotate-1">you&apos;re one of the first drops 💧</p>
+      <p className="hand text-xl text-coral-soft -rotate-1">you&apos;re one of the first on the course ⛳</p>
       <p className="mt-3 font-semibold text-foam/80">
-        Thanks for helping launch Mainstream! Answer honestly. Your answers become the starting numbers everyone
+        Thanks for helping launch {APP_NAME}! Answer honestly. Your answers become the starting numbers everyone
         else plays against. Please keep the questions secret.
       </p>
       <p className="mt-4 inline-block rounded-full bg-sun text-ink px-3 py-1 font-extrabold tabular-nums">
