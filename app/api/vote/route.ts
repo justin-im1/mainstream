@@ -92,6 +92,9 @@ async function mockPost(request: Request) {
   if (!found || typeof answer !== "string" || !validAnswers(found.question).includes(answer)) {
     return err(400, "Bad request.");
   }
+  // same rule as production: only today's round takes votes
+  const phase = currentPhase();
+  if (phase.phase !== "live" || phase.round !== found.round) return err(403, "This round isn't open right now.");
   await new Promise((r) => setTimeout(r, 250));
   return Response.json({ answer, counts: mockVote(found.question.id, answer) });
 }

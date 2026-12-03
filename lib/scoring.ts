@@ -1,5 +1,7 @@
 // How your answer compares to everyone else’s. There are no points and no right answers.
+import { CHOICE_TAKES, SLIDER_TAKES } from "./takes";
 import { answerLabel, type Question } from "./questions";
+import { binCounts, binFor } from "./bins";
 
 export type Counts = Record<string, number>;
 
@@ -17,11 +19,22 @@ export function totalOf(counts: Counts): number {
   return Object.values(counts).reduce((a, b) => a + b, 0);
 }
 
-export function compareAnswer(answer: string, counts: Counts): AnswerResult {
+/**
+ * How your answer compares. For sliders, pass the question: you're compared by range
+ * ("6–10 min"), not exact number, since almost every exact number is "rare".
+ */
+export function compareAnswer(answer: string, counts: Counts, question?: Question): AnswerResult {
   const total = totalOf(counts);
-  const mine = counts[answer] ?? 0;
-  const max = Math.max(0, ...Object.values(counts));
-  const pct = total > 0 ? Math.round((mine / total) * 100) : 0;
+  let mine = counts[answer] ?? 0;
+  let max = Math.max(0, ...Object.values(counts));
+  if (question?.kind === "slider") {
+    const groups = binCounts(question, counts);
+    const yours = binFor(question, Number(answer));
+    mine = groups.find((g) => g.bin === yours || g.bin.label === yours.label)?.count ?? 0;
+    max = Math.max(0, ...groups.map((g) => g.count));
+  }
+  // never show "0%" for an answer someone actually gave
+  const pct = total > 0 && mine > 0 ? Math.min(99, Math.max(1, Math.round((mine / total) * 100))) : 0;
   return { answer, counts, total, pct, isTop: mine > 0 && mine === max };
 }
 
@@ -52,8 +65,8 @@ export type Tier = {
 export const TIERS: Tier[] = [
   { name: "Final Boss", article: "the ", line: "Nobody is ready for you." }, // 0 with the crowd
   { name: "Main Character", article: "the ", line: "The camera follows you." }, // 1
-  { name: "Plot Twist", article: "a ", line: "Nobody saw your answers coming." }, // 2
-  { name: "Side Character", article: "a ", line: "Strong supporting role energy." }, // 3
+  { name: "Plot Twist", article: "a ", line: "Normal enough to be suspicious." }, // 2
+  { name: "Side Character", article: "a ", line: "The friend in everyone’s photo dump." }, // 3
   { name: "Background Extra", article: "a ", line: "You’d blend into any crowd scene." }, // 4
   { name: "NPC", article: "an ", line: "Default settings. No notes." }, // 5
 ];
@@ -73,7 +86,9 @@ export function percentiles(r: AnswerResult): { below: number; above: number } {
     else if (v > mine) above += n;
   }
   const t = r.total || 1;
-  return { below: Math.round((below / t) * 100), above: Math.round((above / t) * 100) };
+  // never "more than 100% of people": you're one of them
+  const cap = (n: number) => Math.min(99, Math.floor((n / t) * 100));
+  return { below: cap(below), above: cap(above) };
 }
 
 /** Most common answer(s), by label. */
@@ -93,18 +108,38 @@ export function revealCopy(q: Question, r: AnswerResult): { headline: string; su
   if (q.kind === "slider") {
     const mode = modeAnswer(r.counts);
     const modeText = mode !== null ? answerLabel(q, mode) : answerLabel(q, r.answer);
-    if (r.isTop) return { headline: "Right in the middle of everyone.", sub: "That’s the most common answer." };
+    const takes = SLIDER_TAKES[q.id];
     const { below, above } = percentiles(r);
+    // in the most common range, or close to the middle either way: that's mainstream
+    if (r.isTop || Math.abs(below - above) <= 20) {
+      return { headline: "Right in the middle of everyone.", sub: takes?.same ?? "That’s the most common answer." };
+    }
     const words = q.compare ?? { more: "said more than", less: "said less than" };
-    const line = below >= above ? `You ${words.more} ${below}% of people.` : `You ${words.less} ${above}% of people.`;
-    return { headline: line, sub: `Most common: ${modeText}.` };
+    const more = below >= above;
+    // "are more relaxed than" reads better as "You’re more relaxed than"
+    const say = (w: string, n: number) => (w.startsWith("are ") ? `You’re ${w.slice(4)} ${n}% of people.` : `You ${w} ${n}% of people.`);
+    const line = more ? say(words.more, below) : say(words.less, above);
+    return { headline: line, sub: takes ? (more ? takes.more : takes.less) : `Most common: ${modeText}.` };
   }
 
-  if (r.isTop && r.pct >= 50) return { headline: "You’re with the majority.", sub: "" };
-  if (r.isTop) return { headline: "The most common answer, barely.", sub: "" };
-  if (r.pct >= 25) return { headline: "Not the majority, but plenty of company.", sub: "" };
-  if (r.pct >= 10) return { headline: "You’re in the minority on this one.", sub: "" };
-  return { headline: "Rare. Hardly anyone said this.", sub: "" };
+  const take = CHOICE_TAKES[q.id]?.[r.answer];
+  // how far ahead the top answer is: "barely" only when it really is close
+  const sorted = Object.values(r.counts).sort((a, b) => b - a);
+  const lead = r.total ? ((sorted[0] ?? 0) - (sorted[1] ?? 0)) / r.total : 1;
+  const level =
+    r.isTop && r.pct >= 50
+      ? "Squarely mainstream on this one."
+      : r.isTop && lead < 0.06
+        ? "The most popular answer, but only just."
+        : r.isTop
+          ? "The most popular answer."
+          : r.pct >= 25
+            ? "Not the majority, but far from alone."
+            : r.pct >= 10
+              ? "A minority take. Respect."
+              : "Rare. Hardly anyone said this.";
+  if (take) return { headline: take.replace("{pct}", String(r.pct)), sub: level };
+  return { headline: level, sub: "" };
 }
 
 /** Below this many votes, the reveal shows an "early results" note. */

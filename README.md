@@ -1,6 +1,6 @@
 # Mainstream
 
-A daily game: answer 5 quick questions about your life, then watch the screen split into bands sized by how everyone answered. Orange is you. *How normal are you, really?*
+A daily game: answer 5 quick questions about your life, then watch the screen split into bands sized by how everyone answered. Blue is you. *Are you mainstream?*
 
 A golf-themed version ("On Par") is saved on the `golf-on-par` branch.
 
@@ -81,9 +81,9 @@ select answer, count(*) from votes where question_id = 'r1q1' group by 1 order b
 
 ## How results work
 There are no points and no right answers.
-- Each reveal turns the screen into the chart: one full-width band per answer, as tall as its share of people. Yours floods orange.
+- Each reveal turns the screen into the chart: one full-width band per answer, as tall as its share of people. Yours floods cobalt blue.
 - Slider questions also say where you fall ("You slept less than 74% of people").
-- Results and the share card show your **stripes**: one row per question, split by how everyone answered, with your slice in orange. The copied text turns them into emoji rows (🟧 = share of people who answered like you).
+- Results and the share card show your **stripes**: one row per question, split by how everyone answered, with your slice in blue. The copied text turns them into emoji rows (🟧 = share of people who answered like you).
 - Your role for the round depends on how many answers were the most common one:
   5 → NPC · 4 → Background Extra · 3 → Side Character · 2 → Plot Twist · 1 → Main Character · 0 → Final Boss.
   Edit names and lines in [`lib/scoring.ts`](lib/scoring.ts).

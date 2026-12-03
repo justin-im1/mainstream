@@ -1,37 +1,29 @@
-// How a question's answers split up: one group per answer, in option order.
-import { answerLabel, type Question } from "./questions";
+// How a question's answers split up: one group per answer, in option order (empty answers included, so the bands you tapped are the bands that resize).
+import { type Question } from "./questions";
+import { binCounts, binFor } from "./bins";
 import type { AnswerResult } from "./scoring";
 
 export type Group = { key: string; label: string; count: number; isYou: boolean; pct: number };
 
-/** Sliders with many values keep the top 4 + yours, and fold the rest into "Other". */
+/** Sliders show tidy ranges ("0–5 min", "6–10 min", "30+ min") in order, with yours marked. */
 export function buildGroups(question: Question, result: AnswerResult): Group[] {
   const counts = result.counts;
   const total = result.total || 1;
-  const withPct = (g: Omit<Group, "pct">): Group => ({ ...g, pct: Math.round((g.count / total) * 100) });
+  const withPct = (g: Omit<Group, "pct">): Group => ({ ...g, pct: g.count > 0 ? Math.max(1, Math.round((g.count / total) * 100)) : 0 });
 
   if (question.kind !== "slider") {
     return question.options
-      .map((o) => withPct({ key: o, label: o, count: counts[o] ?? 0, isYou: o === result.answer }))
-      .filter((g) => g.count > 0 || g.isYou);
+      .map((o) => withPct({ key: o, label: o, count: counts[o] ?? 0, isYou: o === result.answer }));
   }
-  const vals = Object.keys(counts)
-    .map(Number)
-    .filter((v) => counts[String(v)] > 0)
-    .sort((a, b) => a - b);
-  const mk = (v: number) =>
-    withPct({ key: String(v), label: answerLabel(question, String(v)), count: counts[String(v)], isYou: String(v) === result.answer });
-  if (vals.length <= 6) return vals.map(mk);
-  const keep = new Set([...vals].sort((a, b) => counts[String(b)] - counts[String(a)]).slice(0, 4).map(String));
-  keep.add(result.answer);
-  const kept = vals.filter((v) => keep.has(String(v))).map(mk);
-  const other = vals.filter((v) => !keep.has(String(v))).reduce((a, v) => a + counts[String(v)], 0);
-  if (other > 0) kept.push(withPct({ key: "__other", label: "Other", count: other, isYou: false }));
-  return kept;
+  const yours = binFor(question, Number(result.answer));
+  return binCounts(question, counts)
+    // empty ranges are dropped, except yours
+    .filter((g) => g.count > 0 || g.bin.label === yours.label)
+    .map((g) => withPct({ key: g.bin.label, label: g.bin.label, count: g.count, isYou: g.bin.label === yours.label }));
 }
 
-/** "🟧🟧🟧⬛⬛⬛⬛⬛⬛⬛": ten squares, orange for the share of people who answered like you. */
+/** "🟦🟦🟦⬛⬛⬛⬛⬛⬛⬛": ten squares, blue for the share of people who answered like you. */
 export function squares(pct: number): string {
   const n = Math.max(1, Math.min(10, Math.round(pct / 10)));
-  return "🟧".repeat(n) + "⬛".repeat(10 - n);
+  return "🟦".repeat(n) + "⬛".repeat(10 - n);
 }

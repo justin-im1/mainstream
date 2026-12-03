@@ -13,8 +13,9 @@ export async function generateMetadata({ params }: { params: Promise<{ q: string
 
 export default async function RevealPage({ params }: { params: Promise<{ q: string }> }) {
   const { q } = await params;
+  // only "1".."5": no "01", "1.0" or "1e0"
+  if (!/^[1-9]$/.test(q) || Number(q) > QUESTIONS_PER_ROUND) notFound();
   const n = Number(q);
-  if (!Number.isInteger(n) || n < 1 || n > QUESTIONS_PER_ROUND) notFound();
 
   await connection();
   const phase = currentPhase();

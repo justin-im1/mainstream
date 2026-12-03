@@ -10,7 +10,7 @@ export default function ProgressDots({ current, done = false }: { current: numbe
       <Link
         href="/"
         aria-label="Back to home"
-        className="h-10 w-10 -ml-2.5 shrink-0 grid place-items-center rounded-full text-ink/45 hover:text-ink"
+        className="h-10 w-10 -ml-2.5 shrink-0 grid place-items-center rounded-full text-ink/60 hover:text-ink"
       >
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
           <path d="M6 6l12 12M18 6L6 18" />

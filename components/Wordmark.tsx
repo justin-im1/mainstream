@@ -1,11 +1,12 @@
-/** The logo: a single stripe (everyone, you, everyone) and the name. */
+/**
+ * The logo is one band from the game: the name knocked out of a black bar
+ * (everyone), with a short blue chunk on the end (you).
+ */
 export function Mark({ light = false, onAccent = false, className = "" }: { light?: boolean; onAccent?: boolean; className?: string }) {
-  const ink = light ? "bg-paper" : "bg-ink";
   return (
-    <span className={`inline-flex h-[10px] w-[30px] gap-[2px] ${className}`} aria-hidden>
-      <span className={`flex-[3] ${ink}`} />
-      <span className={`flex-[1.6] ${onAccent ? "bg-white" : "bg-accent"}`} />
-      <span className={`flex-[2] ${ink}`} />
+    <span className={`inline-flex h-[12px] w-[34px] gap-[2px] ${className}`} aria-hidden>
+      <span className={`flex-[4] ${light ? "bg-paper" : "bg-ink"}`} />
+      <span className={`flex-[1] ${onAccent ? "bg-you" : "bg-accent"}`} />
     </span>
   );
 }
@@ -13,18 +14,23 @@ export function Mark({ light = false, onAccent = false, className = "" }: { ligh
 export default function Wordmark({
   light = false,
   onAccent = false,
-  size = "text-[19px]",
+  size = "text-[17px]",
 }: {
   light?: boolean;
   onAccent?: boolean;
   size?: string;
 }) {
   return (
-    <span className={`inline-flex items-center gap-2.5 ${light ? "text-paper" : "text-ink"}`} aria-label="Mainstream">
-      <Mark light={light} onAccent={onAccent} />
-      <span aria-hidden className={`${size} font-[750] tracking-[-0.045em]`}>
-        mainstream
+    <span className={`inline-flex items-stretch ${size} h-[1.4em] leading-none select-none`} aria-label="Mainstream" role="img">
+      <span
+        aria-hidden
+        className={`mega uppercase flex items-center pl-[0.36em] pr-[0.4em] pt-[0.1em] tracking-[0.035em] ${
+          light ? "bg-paper text-ink" : "bg-ink text-paper"
+        }`}
+      >
+        Mainstream
       </span>
+      <span aria-hidden className={`w-[0.5em] ml-[0.12em] ${onAccent ? "bg-you" : "bg-accent"}`} />
     </span>
   );
 }

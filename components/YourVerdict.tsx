@@ -6,6 +6,7 @@ import { fitStyle } from "@/lib/fit";
 import { getProgress, type RoundProgress } from "@/lib/client-store";
 import { summarize, type RoundSummary } from "@/lib/round-summary";
 import { compareAnswer, type Counts } from "@/lib/scoring";
+import { findQuestion } from "@/lib/questions";
 
 /**
  * Your answers from a finished round, re-scored against the final numbers.
@@ -20,7 +21,7 @@ export default function YourVerdict({ round, counts }: { round: number; counts: 
     const final: RoundProgress = {};
     for (const [qid, r] of Object.entries(live)) {
       const c = counts[qid];
-      final[qid] = c && Object.keys(c).length ? compareAnswer(r.answer, c) : r;
+      final[qid] = c && Object.keys(c).length ? compareAnswer(r.answer, c, findQuestion(qid)?.question) : r;
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read localStorage after hydration
     setState({ live: summarize(round, live), final: summarize(round, final) });
@@ -32,7 +33,7 @@ export default function YourVerdict({ round, counts }: { round: number; counts: 
 
   return (
     <section className="ms-rise mt-10 border-t hairline pt-6">
-      <p className="text-[13px] text-ink/45">Your final verdict</p>
+      <p className="meta">Your final verdict</p>
       <p className="text-[15px] text-ink/55 mt-1">You ended up {final.tier.article.trim()}</p>
       <p className="mega fit uppercase mt-2" style={fitStyle(final.tier.name, "3.8rem")}>{final.tier.name}</p>
       <p className="mt-3 text-[15px] text-ink/55">

@@ -1,4 +1,5 @@
-import { answerLabel, getRound, whoPhrase } from "./questions";
+import { answerLabel, getRound, whoPhrase, type Question } from "./questions";
+import { binFor } from "./bins";
 import { tierFor, type AnswerResult, type Tier } from "./scoring";
 import { squares } from "./groups";
 import { APP_NAME } from "./brand";
@@ -28,6 +29,12 @@ export type RoundSummary = {
   tier: Tier;
 };
 
+/** Sliders describe your range ("think 6–10 min late is still on time"), matching how rarity is scored. */
+function whoFor(q: Question, answer: string): string {
+  if (q.kind !== "slider" || !q.who) return whoPhrase(q, answer);
+  return q.who.replace("{x}", binFor(q, Number(answer)).label);
+}
+
 export function summarize(round: number, progress: RoundProgress): RoundSummary {
   const qs = getRound(round) ?? [];
   const answered = qs
@@ -37,7 +44,7 @@ export function summarize(round: number, progress: RoundProgress): RoundSummary 
       prompt: q.prompt,
       emoji: q.emoji,
       label: answerLabel(q, progress[q.id].answer),
-      who: whoPhrase(q, progress[q.id].answer),
+      who: whoFor(q, progress[q.id].answer),
       result: progress[q.id],
     }));
   const rarest = answered.reduce<AnsweredItem | null>((m, a) => (!m || a.result.pct < m.result.pct ? a : m), null);
@@ -68,8 +75,8 @@ export function rareLine(item: AnsweredItem): string {
 
 /**
  * Mainstream No. 2: I’m a Plot Twist
- * 🟧🟧🟧🟧🟧🟧⬛⬛⬛⬛
- * …one row per question: orange is the share of people who answered like you
+ * 🟦🟦🟦🟦🟦🟦⬛⬛⬛⬛
+ * …one row per question: blue is the share of people who answered like you
  * I’m in the 8% who slept 5 hrs last night
  */
 export function shareText(s: RoundSummary, url: string): string {

@@ -1,4 +1,4 @@
-/** The brand mark at full size: five stripes, each with your orange slice, gently breathing. */
+/** The brand mark at full size: five stripes, each with your blue slice, gently breathing. */
 
 // [width A, width B, isYou] per slice; widths ease back and forth between A and B
 const ROWS: [number, number, boolean][][] = [

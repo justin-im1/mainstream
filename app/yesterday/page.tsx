@@ -1,3 +1,4 @@
+import BandButton from "@/components/BandButton";
 import Link from "next/link";
 import Page from "@/components/Page";
 import { connection } from "next/server";
@@ -19,7 +20,7 @@ function Histogram({ rows, topN }: { rows: Row[]; topN: number }) {
           return (
             <div key={r.answer} className="flex-1 flex flex-col justify-end h-full">
               <div
-                className={`relative w-full rounded-t-[2px] ${isTop ? "bg-ink" : "bg-ink/20"}`}
+                className={`relative w-full ${isTop ? "bg-ink" : "bg-ink/20"}`}
                 style={{ height: `${Math.max(3, (r.pct / max) * 100)}%` }}
                 title={`${r.label}: ${r.pct}%`}
               >
@@ -32,11 +33,15 @@ function Histogram({ rows, topN }: { rows: Row[]; topN: number }) {
         })}
       </div>
       <div className="flex gap-1 mt-1.5 border-t hairline pt-1.5">
-        {rows.map((r) => (
-          <span key={r.answer} className={`flex-1 text-center text-[11px] tabular-nums ${r.n === topN ? "text-ink" : "text-ink/40"}`}>
-            {r.tick}
-          </span>
-        ))}
+        {rows.map((r, i) => {
+          // label only the ends and the most common value, so the axis never crowds
+          const show = i === 0 || i === rows.length - 1 || r.n === topN;
+          return (
+            <span key={r.answer} className={`flex-1 text-center text-[11px] tabular-nums whitespace-nowrap ${r.n === topN ? "text-ink" : "text-ink/40"}`}>
+              {show ? r.tick : ""}
+            </span>
+          );
+        })}
       </div>
     </div>
   );
@@ -44,13 +49,13 @@ function Histogram({ rows, topN }: { rows: Row[]; topN: number }) {
 
 function TopBar() {
   return (
-    <div className="flex items-center h-10 pr-12">
-      <Link href="/" aria-label="Back to home" className="h-10 w-10 -ml-2.5 grid place-items-center rounded-full text-ink/50 hover:text-ink">
+    <div className="relative flex items-center justify-center h-10 px-12">
+      <Link href="/" aria-label="Back to home" className="absolute left-0 h-10 w-10 -ml-2.5 grid place-items-center rounded-full text-ink/60 hover:text-ink">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="M15 5l-7 7 7 7" />
         </svg>
       </Link>
-      <p className="flex-1 text-center text-[13px] text-ink/45">Yesterday</p>
+      <p className="meta">Yesterday</p>
     </div>
   );
 }
@@ -70,9 +75,10 @@ export default async function YesterdayPage() {
           </p>
         </div>
         <div className="action-bar">
-          <Link href="/" className="btn btn-ink w-full py-[1.1rem] text-[17px]">
-            Play today’s five
-          </Link>
+          <BandButton href="/">
+            <span className="when-not-done">Play today’s five</span>
+            <span className="when-done">See today’s result</span>
+          </BandButton>
         </div>
       </Page>
     );
@@ -88,8 +94,12 @@ export default async function YesterdayPage() {
       <TopBar />
 
       <header className="mt-10">
-        <p className="text-[15px] text-ink/55">Day {round} · final results</p>
-        <h1 className="display text-[3.3rem] leading-[0.94] mt-2">Yesterday.</h1>
+        <p className="meta">Day {round} · final results</p>
+        <h1 className="mega uppercase mt-3 text-[min(calc(100cqw/2.55),15dvh)] leading-[0.86]">
+          Yester
+          <br />
+          day<span className="text-accent">.</span>
+        </h1>
         {players > 0 && (
           <p className="mt-3 text-[15px] text-ink/55">
             <span className="text-ink tabular-nums">{players.toLocaleString()}</span> people played
@@ -104,8 +114,8 @@ export default async function YesterdayPage() {
           <YourVerdict round={round} counts={counts} />
 
           {landslide && (
-            <section className="ms-rise mt-10 rounded-[1.75rem] bg-ink text-paper px-7 py-7">
-              <p className="text-[13px] text-paper/50">The landslide</p>
+            <section className="ms-band-in bleed gutter mt-10 bg-ink text-paper py-8">
+              <p className="meta !text-paper/50">The landslide</p>
               <p className="mega text-[7.5rem] mt-3">{landslide.byCount[0].pct}%</p>
               <p className="display text-[1.75rem] leading-[1.08] mt-2 text-balance">
                 {whoPhrase(landslide.q, landslide.byCount[0].answer)}.
@@ -117,7 +127,7 @@ export default async function YesterdayPage() {
           <section className="mt-8 grid grid-cols-2 divide-x hairline border-y hairline">
             {closest && (
               <div className="py-5 pr-4">
-                <p className="text-[13px] text-ink/45">Closest call</p>
+                <p className="meta">Closest call</p>
                 <p className="mega text-[3.2rem] mt-2">
                   {closest.byCount[0].pct}–{closest.byCount[1].pct}
                 </p>
@@ -128,14 +138,14 @@ export default async function YesterdayPage() {
             )}
             {rarest && (
               <div className="py-5 pl-4">
-                <p className="text-[13px] text-ink/45">Rarest answer</p>
+                <p className="meta">Rarest answer</p>
                 <p className="mega text-[3.2rem] mt-2">{rarest.r.pct}%</p>
                 <p className="mt-2 text-[13px] text-ink/60 leading-snug">{whoPhrase(rarest.s.q, rarest.r.answer)}</p>
               </div>
             )}
           </section>
 
-          <h2 className="display text-[1.9rem] mt-12">Every question</h2>
+          <h2 className="meta mt-12 !text-ink">Every question</h2>
           <div className="mt-2">
             {stats.map((s) => {
               const topN = s.byCount[0].n;
@@ -153,10 +163,10 @@ export default async function YesterdayPage() {
                           <li key={row.answer}>
                             <div className="flex justify-between text-[15px]">
                               <span className={isTop ? "text-ink" : "text-ink/55"}>{row.label}</span>
-                              <span className={`tabular-nums ${isTop ? "text-ink" : "text-ink/45"}`}>{row.pct}%</span>
+                              <span className={`tabular-nums ${isTop ? "text-ink" : "text-ink/60"}`}>{row.pct}%</span>
                             </div>
-                            <div className="mt-1.5 h-[3px] rounded-full bg-ink/[0.07] overflow-hidden">
-                              <div className={`h-full rounded-full ${isTop ? "bg-ink" : "bg-ink/25"}`} style={{ width: `${Math.max(1.5, row.pct)}%` }} />
+                            <div className="mt-1.5 h-[10px] bg-ink/[0.06]">
+                              <div className={`h-full ${isTop ? "bg-ink" : "bg-ink/25"}`} style={{ width: `${Math.max(1.5, row.pct)}%` }} />
                             </div>
                           </li>
                         );
@@ -171,9 +181,10 @@ export default async function YesterdayPage() {
       )}
 
       <div className="action-bar mt-4">
-        <Link href="/" className="btn btn-ink w-full py-[1.1rem] text-[17px]">
-          Play today’s five
-        </Link>
+        <BandButton href="/">
+            <span className="when-not-done">Play today’s five</span>
+            <span className="when-done">See today’s result</span>
+          </BandButton>
       </div>
     </Page>
   );

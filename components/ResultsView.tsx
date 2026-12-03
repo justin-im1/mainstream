@@ -1,43 +1,100 @@
 "use client";
 
-import Link from "next/link";
+import BandButton from "./BandButton";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { toBlob } from "html-to-image";
 import { useCountUp } from "@/lib/useCountUp";
 import Countdown from "./Countdown";
-import Stripes from "./Stripes";
+import StoryCard, { STORY_H, STORY_W } from "./StoryCard";
+import YourAnswers from "./YourAnswers";
 import { fitStyle } from "@/lib/fit";
-import RippleButton from "./RippleButton";
-import { getProgress } from "@/lib/client-store";
-import { summarize, type RoundSummary } from "@/lib/round-summary";
-import { QUESTIONS_PER_ROUND, TOTAL_ROUNDS } from "@/lib/questions";
+import { firstUnanswered, getProgress } from "@/lib/client-store";
+import { shareText, summarize, type RoundSummary } from "@/lib/round-summary";
+import { TOTAL_ROUNDS } from "@/lib/questions";
 import { playLand } from "@/lib/sound";
 
 export default function ResultsView({ round }: { round: number }) {
   const router = useRouter();
   const [s, setS] = useState<RoundSummary | null>(null);
+  // flips at midnight: the next round is out, so the page points you to it
+  const [nextLive, setNextLive] = useState(false);
+  const [origin, setOrigin] = useState("");
+  const [note, setNote] = useState<string | null>(null);
+  const [sharing, setSharing] = useState(false);
   const rarePct = useCountUp(s?.rarest?.result.pct ?? 0, 1100, 650);
+  const cardRef = useRef<HTMLDivElement>(null);
+  // the story image, made in the background so the share sheet opens the instant you tap
+  const imageRef = useRef<File | null>(null);
 
   useEffect(() => {
     const sum = summarize(round, getProgress(round));
     if (!sum.complete) {
-      router.replace(sum.answered.length === 0 ? "/" : `/play/${sum.answered.length + 1}`);
+      const first = firstUnanswered(round);
+      router.replace(sum.answered.length === 0 || first === null ? "/" : `/play/${first}`);
       return;
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read localStorage after hydration
     setS(sum);
-    router.prefetch("/share");
-    // tint the browser's top bar orange while you're on your results
-    const meta = document.querySelector('meta[name="theme-color"]');
-    const before = meta?.getAttribute("content");
-    meta?.setAttribute("content", "#ff4d1a");
-    const restore = () => before && meta?.setAttribute("content", before);
+    setOrigin(window.location.origin);
     const t = setTimeout(playLand, 450);
-    return () => {
-      clearTimeout(t);
-      restore();
-    };
+    return () => clearTimeout(t);
   }, [round, router]);
+
+  // Render the story card to a PNG once the page has settled.
+  useEffect(() => {
+    if (!s || !origin) return;
+    let cancelled = false;
+    const t = setTimeout(async () => {
+      try {
+        const node = cardRef.current;
+        if (!node) return;
+        const blob = await toBlob(node, { width: STORY_W, height: STORY_H, pixelRatio: 3, cacheBust: true });
+        if (blob && !cancelled) imageRef.current = new File([blob], `mainstream-day-${s.round}.png`, { type: "image/png" });
+      } catch {
+        /* no image: sharing falls back to text */
+      }
+    }, 1400);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+  }, [s, origin]);
+
+  function flash(text: string) {
+    setNote(text);
+    setTimeout(() => setNote(null), 2200);
+  }
+
+  /** One tap: the phone's own share sheet, with your story image and the link. */
+  async function share() {
+    if (!s || sharing) return;
+    setSharing(true);
+    const text = shareText(s, origin);
+    const file = imageRef.current;
+    try {
+      if (file && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], text: origin });
+      } else if (navigator.share) {
+        await navigator.share({ text });
+      } else {
+        await navigator.clipboard.writeText(text);
+        flash("Copied your result ✓");
+      }
+    } catch (e) {
+      // closing the share sheet isn't an error
+      if ((e as Error)?.name !== "AbortError") {
+        try {
+          await navigator.clipboard.writeText(text);
+          flash("Copied your result ✓");
+        } catch {
+          /* nothing else to try */
+        }
+      }
+    } finally {
+      setSharing(false);
+    }
+  }
 
   if (!s || !s.rarest) return <div className="flex-1" />;
 
@@ -45,72 +102,72 @@ export default function ResultsView({ round }: { round: number }) {
 
   return (
     <div className="flex-1 flex flex-col">
-      {/* the whole screen is yours */}
-      <div className="you-screen ms-flood" aria-hidden />
-      <div className="flex items-center h-10 pr-12">
-        <Link href="/" aria-label="Back to home" className="h-10 w-10 -ml-2.5 grid place-items-center rounded-full text-ink/60 hover:text-ink">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
-            <path d="M6 6l12 12M18 6L6 18" />
-          </svg>
-        </Link>
-        <p className="flex-1 text-center text-[13px] text-ink/60">
-          {round === TOTAL_ROUNDS ? "Final day" : `Day ${round}`} · complete
-        </p>
-      </div>
-
-      {/* Who you are */}
-      <section className="mt-12">
-        <p className="text-[17px] text-ink/70 ms-rise" style={{ animationDelay: "120ms" }}>
+      {/* Who you are. Spacing and type scale with the screen's height, so the whole page fits on one screen. */}
+      <section className="pt-[min(1.6rem,1.6dvh)]">
+        <p className="text-[17px] text-ink/70 ms-rise pr-24" style={{ animationDelay: "120ms" }}>
           Today you’re {s.tier.article.trim()}
         </p>
-        <h1 className="mega fit uppercase mt-3 ms-rise" style={{ animationDelay: "300ms", ...fitStyle(s.tier.name) }}>
+        <h1 className="mega fit uppercase mt-3 ms-rise" style={{ animationDelay: "300ms", ...fitStyle(`${s.tier.name}.`, "min(5.6rem, 10dvh)") }}>
           {s.tier.name}
+          <span className="text-accent">.</span>
         </h1>
-        <p className="mt-4 text-[19px] text-ink/75 ms-rise" style={{ animationDelay: "420ms" }}>
+        <p className="mt-[min(1rem,1.6dvh)] text-[min(19px,2.6dvh)] text-ink/80 ms-rise" style={{ animationDelay: "420ms" }}>
           {s.tier.line}
         </p>
       </section>
 
-      {/* Your stripes: each answer, split by everyone; orange is you */}
-      <section className="mt-10">
-        <Stripes rows={s.answered} rowHeight={26} gap={8} showPct animate tone="accent" delay={750} />
-        <p className="ms-rise mt-4 text-[13px] text-ink/60" style={{ animationDelay: "800ms" }}>
-          With the crowd on {s.withCrowd} of {QUESTIONS_PER_ROUND}. White is you.
+      {/* The rare fact: the line people screenshot, so it sits right under who you are */}
+      <section className="ms-rise mt-[min(2.25rem,2.9dvh)]" style={{ animationDelay: "560ms" }}>
+        <p className="meta">Your rarest answer</p>
+        <p className="display text-[min(1.75rem,3.9dvh)] leading-[1.06] mt-2 text-balance">
+          You’re in the <span className="tabular-nums bg-accent text-on-accent px-[0.18em] [box-decoration-break:clone]">{rarePct}%</span> who {rare.who}.
         </p>
       </section>
 
-      {/* The rare fact */}
-      <section className="ms-rise mt-10" style={{ animationDelay: "640ms" }}>
-        <p className="text-[13px] text-ink/60">Your rarest answer</p>
-        <p className="display text-[1.9rem] leading-[1.06] mt-2 text-balance">
-          You’re in the <span className="text-white tabular-nums">{rarePct}%</span> who {rare.who}.
+      {/* All five, as plain sentences */}
+      <section className="mt-[min(2.25rem,2.9dvh)]">
+        <p className="meta ms-rise mb-2" style={{ animationDelay: "640ms" }}>
+          All your answers
         </p>
+        <YourAnswers items={s.answered} rarestId={rare.questionId} animate />
       </section>
 
-      <div className="action-bar action-bar-accent mt-10">
-        <RippleButton onClick={() => router.push("/share")} className="btn btn-ink w-full py-[1.1rem] text-[17px]">
-          Share your result
-        </RippleButton>
-        <p className="mt-4 flex justify-between text-[13px] text-ink/65">
-          {round > 1 ? (
-            <Link href="/yesterday" className="link">
-              Yesterday’s results
-            </Link>
-          ) : (
-            <Link href="/" className="link">
-              Home
-            </Link>
-          )}
-          <span>
-            {round === TOTAL_ROUNDS ? (
-              "That was the final round."
+      <div className="action-bar mt-[min(2.5rem,2.4dvh)] !pt-[min(1.75rem,2.6dvh)]">
+        {(note || nextLive) && (
+          <p className="action-meta">
+            {note ? (
+              <span className="font-medium text-ink">{note}</span>
             ) : (
               <>
-                New questions in <Countdown className="text-ink" />
+                <button onClick={share} className="link">
+                  Share today’s result
+                </button>
+                <span className="font-semibold text-ink">New questions are live</span>
               </>
             )}
-          </span>
-        </p>
+          </p>
+        )}
+        {nextLive ? (
+          <BandButton onClick={() => router.replace("/")}>Play Day {round + 1}</BandButton>
+        ) : (
+          <>
+            {/* not shown, but still ticking: at midnight the page switches to "New questions are live" */}
+            {round < TOTAL_ROUNDS && (
+              <span hidden>
+                <Countdown onZero={() => setNextLive(true)} />
+              </span>
+            )}
+            {/* pressed is set, so the tap goes straight to the share sheet (no fill delay) */}
+            <BandButton onClick={share} pressed={sharing} icon="share">
+              Share your result
+            </BandButton>
+          </>
+        )}
+      </div>
+
+      {/* the story image is drawn from this card, kept off screen */}
+      <div aria-hidden className="fixed top-0 left-[-10000px] pointer-events-none">
+        <StoryCard ref={cardRef} s={s} host={origin.replace(/^https?:\/\//, "")} />
       </div>
     </div>
   );

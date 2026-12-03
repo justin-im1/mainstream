@@ -1,14 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo } from "next/font/google";
+import { Bricolage_Grotesque } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import Script from "next/script";
 import MuteToggle from "@/components/MuteToggle";
+import { TIMEZONE } from "@/lib/schedule";
 import { APP_NAME, DESCRIPTION } from "@/lib/brand";
 import "./globals.css";
 
-const archivo = Archivo({
-  variable: "--font-archivo",
+// Bricolage Grotesque: a grotesque with ink traps and quirks, so it has a voice at every size.
+// One family does everything: condensed for the big poster words, wider for reading.
+const brand = Bricolage_Grotesque({
+  variable: "--font-brand",
   subsets: ["latin"],
-  axes: ["wdth"],
+  axes: ["opsz", "wdth"],
 });
 
 const siteUrl =
@@ -19,7 +23,7 @@ const siteUrl =
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: `${APP_NAME}: how normal are you?`, template: `%s · ${APP_NAME}` },
+  title: { default: "Are you mainstream?", template: `%s · ${APP_NAME}` },
   description: DESCRIPTION,
   openGraph: {
     title: APP_NAME,
@@ -28,7 +32,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f4f3ef",
+  themeColor: "#f2f0ea",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -36,11 +40,17 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${archivo.variable} h-full antialiased`}>
+    // suppressHydrationWarning: the "finished today" script sets data-done on <html> before React loads
+    <html lang="en" className={`${brand.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="min-h-dvh flex flex-col">
-        <MuteToggle />
-        <main className="relative z-10 flex-1 flex flex-col w-full max-w-md mx-auto [container-type:inline-size] px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
+        {/* Finished today? Hide the home screen before it paints; it then sends you to your results. */}
+        <Script id="done-today" strategy="beforeInteractive">
+          {`try{var d=localStorage.getItem("ms:done-date"),t=new Intl.DateTimeFormat("en-CA",{timeZone:${JSON.stringify(TIMEZONE)},year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());if(d===t)document.documentElement.setAttribute("data-done","")}catch(e){}`}
+        </Script>
+        <main className="stage relative z-10 flex-1 flex flex-col w-full max-w-md mx-auto [container-type:inline-size] px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
           {children}
+          {/* last in the column, so keyboard users reach the content first; pinned to the column's top-right corner */}
+          <MuteToggle />
         </main>
         <Analytics />
       </body>

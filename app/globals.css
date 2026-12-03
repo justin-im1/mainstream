@@ -1,17 +1,23 @@
 @import "tailwindcss";
 
 /*
-  Mainstream: editorial and calm. Warm paper, ink, and one loud accent
+  Mainstream: editorial and calm. Warm bone paper, blue-black ink, and one cobalt accent
   that always means "you".
 */
-@theme inline {
-  --color-paper: #f4f3ef;
+@theme {
+  --color-paper: #f2f0ea;
   --color-card: #fbfbf9;
-  --color-ink: #0e0e0d;
-  --color-accent: #ff4d1a;
-  --color-accent-deep: #c8380c;
-  --color-accent-soft: #ffc2ad;
-  --font-sans: var(--font-archivo);
+  --color-ink: #0c0e18;
+  --color-accent: #2a45ff;
+  /* softer blue for whole screens you read on (results, share card) */
+  --color-flood: #c9d0ff;
+  /* text and marks that sit on the accent */
+  --color-on-accent: #ffffff;
+  /* your slice on the flood screen */
+  --color-you: #2a45ff;
+  --color-accent-deep: #1a2fd1;
+  --color-accent-soft: #c9d0ff;
+  --font-sans: var(--font-brand);
 }
 
 html,
@@ -20,13 +26,20 @@ body {
 }
 
 html {
-  background-color: #f4f3ef;
+  background-color: var(--color-paper);
+  /* the distance from the screen edge to the text column: bands bleed past it, text lines up with it */
+  --gutter: max(1.5rem, calc((100vw - 28rem) / 2 + 1.5rem));
+  overflow-x: clip;
 }
+body { overflow-x: clip; }
+/* full-bleed to the screen edges, on phones and wide screens alike */
+.bleed { margin-inline: calc(-1 * var(--gutter)); }
+.gutter { padding-inline: var(--gutter); }
 
 body {
   color: var(--color-ink);
   background: var(--color-paper);
-  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-family: var(--font-brand), system-ui, sans-serif;
   font-variation-settings: "wdth" 100;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
@@ -40,26 +53,36 @@ body {
 /* ── Type: one family, two voices ─────────────────────── */
 /* Headlines: normal width, tight, confident */
 .display {
-  font-family: var(--font-archivo), system-ui, sans-serif;
-  font-weight: 650;
-  font-stretch: 92%;
-  font-variation-settings: "wdth" 92;
-  letter-spacing: -0.035em;
+  font-family: var(--font-brand), system-ui, sans-serif;
+  font-weight: 700;
+  font-stretch: 88%;
+  font-variation-settings: "wdth" 88;
+  letter-spacing: -0.03em;
   line-height: 1;
 }
 /* Mega: ultra-condensed and heavy, for numbers and your role */
 .mega {
-  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-family: var(--font-brand), system-ui, sans-serif;
   font-weight: 800;
-  font-stretch: 62%;
-  font-variation-settings: "wdth" 62;
-  letter-spacing: -0.01em;
+  font-stretch: 75%;
+  font-variation-settings: "wdth" 75;
+  letter-spacing: 0;
   line-height: 0.84;
   font-variant-numeric: tabular-nums;
 }
 /* Mega text that always fits the column: set --n to the longest word's length */
 .fit {
-  font-size: min(var(--max, 5.6rem), calc(100cqw / (var(--n, 8) * 0.5)));
+  font-size: min(var(--max, 5.6rem), calc(100cqw / (var(--n, 8) * 0.46)));
+}
+
+/* Small labels: quiet, tracked caps */
+.meta {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: rgba(12, 14, 24, 0.62);
 }
 
 .eyebrow {
@@ -92,8 +115,8 @@ body {
 }
 .btn-accent {
   background: var(--color-accent);
-  color: #fff;
-  box-shadow: 0 10px 24px -12px rgba(255, 79, 31, 0.8);
+  color: var(--color-on-accent);
+  box-shadow: 0 10px 24px -12px rgba(42, 69, 255, 0.6);
 }
 .btn-ink {
   background: var(--color-ink);
@@ -120,7 +143,7 @@ body {
 .option[data-pressed="true"] {
   background: var(--color-accent);
   color: #fff;
-  box-shadow: 0 12px 26px -14px rgba(255, 79, 31, 0.9);
+  box-shadow: 0 12px 26px -14px rgba(42, 69, 255, 0.7);
 }
 
 .card {
@@ -129,7 +152,7 @@ body {
   box-shadow: inset 0 0 0 1px rgba(22, 20, 15, 0.08), 0 18px 40px -28px rgba(22, 20, 15, 0.35);
 }
 
-/* Answer rows: hairline bars that fill orange from the left when chosen */
+/* Answer rows: hairline bars that fill blue from the left when chosen */
 .choice {
   position: relative;
   display: flex;
@@ -166,7 +189,7 @@ body {
   opacity: 0.7;
 }
 .choice[data-pressed="true"] {
-  color: #fff;
+  color: var(--color-on-accent);
   box-shadow: none;
 }
 .choice[data-pressed="true"]::before {
@@ -184,42 +207,109 @@ body {
   opacity: 1;
 }
 
-/* Primary action pinned to the bottom of the screen */
+/* Primary action pinned to the bottom of the screen: a full-bleed band */
 .action-bar {
   position: sticky;
   bottom: 0;
-  margin: auto -1.5rem 0;
-  padding: 1.5rem 1.5rem max(1.25rem, env(safe-area-inset-bottom));
-  background: linear-gradient(to top, var(--color-paper) 70%, transparent);
   z-index: 20;
+  display: flex;
+  flex-direction: column;
+  margin: auto calc(-1 * var(--gutter)) calc(-1 * max(1.5rem, env(safe-area-inset-bottom)));
+  padding-top: 1.75rem;
+  background: linear-gradient(to top, var(--color-paper) 60%, transparent);
 }
+html[data-done] .home-live { visibility: hidden; }
+/* labels that depend on whether you've finished today (set before paint, see layout) */
+html[data-done] .when-not-done, html:not([data-done]) .when-done { display: none; }
 
-/* The orange "you" screen */
-.you-screen {
+/* a small message pinned just above the bottom band: errors, "counting the crowd…" */
+.status-toast {
   position: fixed;
-  inset: 0;
-  z-index: -1;
-  background: var(--color-accent);
+  z-index: 40;
+  left: 50%;
+  bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(calc(100vw - 2rem), 26rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1.1rem;
+  /* light, so it stands out on the black bands and the paper alike */
+  background: var(--color-paper);
+  color: var(--color-ink);
+  border-left: 4px solid var(--color-accent);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+  box-shadow: 0 0 0 1px rgba(12, 14, 24, 0.08), 0 16px 36px -14px rgba(12, 14, 24, 0.55);
+  animation: ms-toast-in 320ms cubic-bezier(.16,1,.3,1) both;
 }
-/* the orange sweeps up from the bottom when you arrive */
-@keyframes ms-flood {
-  from { clip-path: inset(100% 0 0 0); }
-  to   { clip-path: inset(0 0 0 0); }
+@keyframes ms-toast-in { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+/* the small links that sit on top of the band */
+.action-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0 var(--gutter) 0.85rem;
+  font-size: 13px;
 }
-.ms-flood { animation: ms-flood 750ms cubic-bezier(.7,0,.2,1) both; }
-
-.action-bar-accent {
-  background: none;
+.btn-band {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.35rem var(--gutter) calc(1.35rem + env(safe-area-inset-bottom));
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  text-align: left;
+  user-select: none;
+  touch-action: manipulation;
+  transition: color 200ms;
 }
-/* the button's orange backdrop appears only after the flood has filled the screen */
-.action-bar-accent::before {
+.btn-band::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(to top, var(--color-accent) 70%, transparent);
-  animation: ms-appear 200ms ease 700ms both;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 420ms cubic-bezier(.7,0,.2,1);
 }
+.btn-band:active:not(:disabled)::before,
+.btn-band[data-pressed="true"]::before {
+  transform: scaleX(1);
+}
+.btn-band:active:not(:disabled),
+.btn-band[data-pressed="true"] {
+  color: var(--color-on-accent);
+}
+.band-arrow { transition: transform 300ms cubic-bezier(.2,.7,.2,1); }
+/* the share glyph lifts instead of sliding */
+.band-share { transition: transform 300ms cubic-bezier(.2,.7,.2,1); }
+.btn-band:active .band-share,
+.btn-band[data-pressed="true"] .band-share { transform: translateY(-3px); }
+@media (hover: hover) {
+  .btn-band:hover:not(:disabled) .band-share { transform: translateY(-3px); }
+}
+.btn-band:active .band-arrow,
+.btn-band[data-pressed="true"] .band-arrow { transform: translateX(5px); }
+@media (hover: hover) {
+  .btn-band:hover:not(:disabled) .band-arrow { transform: translateX(5px); }
+}
+.btn-band:disabled { cursor: default; }
+.btn-band-on-accent::before { background: var(--color-you); }
+.btn-band-on-accent:active:not(:disabled),
+.btn-band-on-accent[data-pressed="true"] { color: var(--color-on-accent); }
 
 .link {
   font-weight: 500;
@@ -266,6 +356,7 @@ body {
   from { opacity: 0; }
   to   { opacity: 1; }
 }
+.ms-appear { animation: ms-appear 300ms ease both; }
 .ms-late { opacity: 0; animation: ms-appear 300ms ease 500ms forwards; }
 
 /* ── Animations ───────────────────────────────────────── */
@@ -345,6 +436,17 @@ body {
   to { opacity: 0; transform: translateY(24px); }
 }
 .ms-sheet-out { animation: ms-sheet-out 200ms cubic-bezier(.4,0,1,1) forwards; }
+/* the info panel drops from the top edge and lifts back up, with the dim fading in step */
+@keyframes ms-drop-in { from { transform: translateY(-100%); } to { transform: none; } }
+.ms-drop-in { animation: ms-drop-in 520ms cubic-bezier(.16,1,.3,1) both; will-change: transform; }
+@keyframes ms-drop-out { from { transform: none; } to { transform: translateY(-100%); } }
+.ms-drop-out { animation: ms-drop-out 260ms cubic-bezier(.5,0,.75,0) both; will-change: transform; }
+/* each step settles in just behind the panel */
+@keyframes ms-step-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.ms-drop-in .ms-step { animation: ms-step-in 420ms cubic-bezier(.16,1,.3,1) both; }
+@keyframes ms-dim-out { to { opacity: 0; } }
+dialog.howto::backdrop { background: rgba(12, 14, 24, 0.42); animation: ms-backdrop-in 420ms ease both; }
+dialog.howto[data-closing]::backdrop { animation: ms-dim-out 260ms ease both; }
 @keyframes ms-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
 dialog[open]::backdrop { animation: ms-backdrop-in 250ms ease both; }
 
@@ -386,7 +488,7 @@ dialog[open]::backdrop { animation: ms-backdrop-in 250ms ease both; }
   border-radius: 4px;
   background: var(--color-accent);
   border: 3px solid var(--color-paper);
-  box-shadow: 0 8px 18px -8px rgba(255, 77, 26, 0.9);
+  box-shadow: 0 8px 18px -8px rgba(42, 69, 255, 0.7);
 }
 .ms-range::-moz-range-thumb {
   width: 14px;
@@ -409,7 +511,40 @@ dialog[open]::backdrop { animation: ms-backdrop-in 250ms ease both; }
     animation: none;
   }
   .ms-late { opacity: 1; animation: none; }
-  .ms-bob, .ms-rise, .ms-ripple, .ms-pop, .ms-shake, .ms-blink, .ms-pulse, .ms-grow, .ms-flood, .ms-wipe, .ms-sheet-out {
+  .ms-bob, .ms-rise, .ms-ripple, .ms-pop, .ms-shake, .ms-blink, .ms-pulse, .ms-grow, .ms-wipe, .ms-sheet-out, .ms-drop-in, .ms-drop-out, .ms-step {
     animation: none !important;
+  }
+}
+
+/* Answer bands slide in from the left, one after another */
+@keyframes ms-band-in {
+  from { clip-path: inset(0 100% 0 0); }
+  to   { clip-path: inset(0 0 0 0); }
+}
+.ms-band-in { animation: ms-band-in 520ms cubic-bezier(.7,0,.2,1) both; }
+.band { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.band:active:not(:disabled) { filter: brightness(1.35); }
+/* keyboard focus has to show on a black band */
+.band:focus-visible { outline: 3px solid var(--color-paper); outline-offset: -6px; }
+/* on a laptop, the answer under the pointer lifts a little */
+@media (hover: hover) {
+  .band:not(:disabled):hover { background-color: #1d2133; }
+}
+@media (prefers-reduced-motion: reduce) { .ms-band-in { animation: none; } }
+.slider-stage { touch-action: none; container-type: inline-size; }
+/* a paper ring reads on both the blue fill and the black */
+.slider-stage:focus-visible { outline: 3px solid var(--color-paper); outline-offset: -6px; }
+
+/* ── Wide screens: the game sits on a framed, phone-width stage ── */
+@media (min-width: 768px) {
+  /* laptops: the whole page is the game; the content keeps a phone-width column
+     so the bands stay proportioned, and nothing frames it */
+  html { --gutter: 1.5rem; }
+  .stage { padding-bottom: 0; }
+  .stage .bleed { margin-bottom: 0; }
+  /* the bottom band floats a little above the window edge instead of being glued to it */
+  .action-bar {
+    margin-bottom: 0;
+    padding-bottom: 2.5rem;
   }
 }

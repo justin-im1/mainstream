@@ -4,13 +4,13 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { buildGroups, type Group } from "@/lib/groups";
 import type { Question } from "@/lib/questions";
 import type { AnswerResult } from "@/lib/scoring";
-import { playLand, playLaunch } from "@/lib/sound";
+import { buzz, playLand, playLaunch } from "@/lib/sound";
 
-const GAP = 3;
+export const GAP = 3;
 const MIN_BAND = 34;
 
 /** Band heights: proportional to people, but never too thin to read. */
-function bandHeights(groups: Group[], total: number, h: number): number[] {
+export function bandHeights(groups: Group[], total: number, h: number): number[] {
   const room = h - GAP * (groups.length - 1);
   const share = groups.map((g) => (total ? g.count / total : 1 / groups.length));
   const small = share.map((s) => s * room < MIN_BAND);
@@ -22,7 +22,7 @@ function bandHeights(groups: Group[], total: number, h: number): number[] {
 
 /**
  * The screen becomes the chart: it splits into one band per answer, sized by
- * how many people gave it. Yours floods orange and its number counts up.
+ * how many people gave it. Yours floods blue and its number counts up.
  */
 export default function Bands({
   question,
@@ -67,7 +67,7 @@ export default function Bands({
       setTimeout(() => {
         setPhase(2);
         playLand();
-        navigator.vibrate?.(14);
+        buzz(14);
       }, 1300),
       setTimeout(() => onDoneRef.current?.(), 1950),
     ];
@@ -93,7 +93,7 @@ export default function Bands({
   return (
     <div
       ref={boxRef}
-      className="-mx-6 flex flex-col ms-wipe"
+      className="bleed flex flex-col ms-wipe"
       style={{ height: "min(46dvh, 420px)", gap: GAP }}
       role="img"
       aria-label={groups.map((g) => `${g.label}: ${g.pct}%`).join(", ")}
@@ -118,18 +118,18 @@ export default function Bands({
                   }}
                 />
               )}
-              <div className="relative h-full flex items-center justify-between gap-4 px-6">
+              <div className="gutter relative h-full flex items-center justify-between gap-4">
                 <span
                   className={`min-w-0 truncate ${tight ? "text-[13px]" : "text-[15px]"} font-medium ${
-                    big && phase === 2 ? "text-white" : "text-paper/65"
+                    big && phase === 2 ? "text-on-accent" : "text-paper/75"
                   } transition-colors duration-500`}
                 >
                   {g.label}
-                  {big && phase === 2 && <span className="eyebrow ml-2.5 text-white/75">You</span>}
+                  {big && phase === 2 && <span className="eyebrow ml-2.5 text-on-accent/75">You</span>}
                 </span>
                 {big ? (
                   <span
-                    className="mega text-white"
+                    className="mega text-on-accent"
                     style={{
                       fontSize: Math.max(34, Math.min(132, bh * 0.82)),
                       opacity: phase === 2 ? 1 : 0,

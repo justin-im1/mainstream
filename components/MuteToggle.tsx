@@ -14,13 +14,13 @@ export default function MuteToggle() {
   if (muted === null) return null;
   return (
     <button
-      aria-label={muted ? "Turn sound on" : "Turn sound off"}
+      aria-label="Sound"
       aria-pressed={!muted}
       onClick={() => {
         setMuted(!muted);
         setM(!muted);
       }}
-      className="fixed top-[max(0.85rem,env(safe-area-inset-top))] right-[max(0.85rem,calc(50vw-14rem+0.85rem))] z-50 h-10 w-10 rounded-full grid place-items-center text-ink/60 hover:text-ink active:scale-90 transition"
+      className="mute-toggle absolute top-[max(0.85rem,env(safe-area-inset-top))] right-[0.85rem] z-50 h-10 w-10 rounded-full grid place-items-center text-ink/60 hover:text-ink active:scale-90 transition"
     >
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <path d="M4 10v4h3l5 4V6L7 10H4z" fill="currentColor" stroke="none" />

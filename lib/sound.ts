@@ -2,19 +2,23 @@
 
 // Tiny synthesized sounds — no audio files to load.
 
+import { getItem, setItem } from "./storage";
+
 const MUTE_KEY = "ms:muted";
 let ctx: AudioContext | null = null;
 
 export function isMuted(): boolean {
-  return typeof window !== "undefined" && localStorage.getItem(MUTE_KEY) === "1";
+  return getItem(MUTE_KEY) === "1";
 }
 
 export function setMuted(m: boolean) {
-  localStorage.setItem(MUTE_KEY, m ? "1" : "0");
+  setItem(MUTE_KEY, m ? "1" : "0");
 }
 
 function audio(): AudioContext | null {
   if (typeof window === "undefined" || isMuted()) return null;
+  // browsers only allow sound after the player has tapped something on this page
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return null;
   try {
     ctx ??= new (window.AudioContext ||
       (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
@@ -94,4 +98,11 @@ export function playLand() {
   o2.connect(g2).connect(a.destination);
   o2.start(t + 0.05);
   o2.stop(t + 0.18);
+}
+
+/** A short buzz, only once the player has interacted (otherwise browsers block it and log a warning). */
+export function buzz(ms: number) {
+  if (typeof navigator === "undefined") return;
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+  navigator.vibrate?.(ms);
 }

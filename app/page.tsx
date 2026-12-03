@@ -4,17 +4,13 @@ import Countdown from "@/components/Countdown";
 import Page from "@/components/Page";
 import HomeStripes from "@/components/HomeStripes";
 import HomePlay from "@/components/HomePlay";
+import HowToButton from "@/components/HowToButton";
+import Headline from "@/components/Headline";
 import Wordmark from "@/components/Wordmark";
 import { getRound, TOTAL_ROUNDS } from "@/lib/questions";
-import { currentPhase, lastFinishedRound, LAUNCH_DATE, TIMEZONE } from "@/lib/schedule";
+import { currentPhase, lastFinishedRound, TIMEZONE } from "@/lib/schedule";
 import { getCounts, getPlayerCount } from "@/lib/db";
 import { headline, roundStats } from "@/lib/yesterday";
-
-function roundDateLabel(round: number): string {
-  const [y, m, d] = LAUNCH_DATE.split("-").map(Number);
-  const date = new Date(Date.UTC(y, m - 1, d + round - 1, 12));
-  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-}
 
 export default async function Home() {
   await connection(); // depends on today’s date → render per request
@@ -41,20 +37,12 @@ export default async function Home() {
 
   return (
     <Page>
-      <div className="flex h-10 items-center justify-between pr-11">
+      <div className="flex h-10 items-center">
         <Wordmark />
-        <span className="text-[13px] text-ink/45 tabular-nums">
-          {phase.phase === "live" ? `Day ${phase.round} · ${roundDateLabel(phase.round)}` : ""}
-        </span>
+        <HowToButton />
       </div>
 
-      <header className="mt-[min(2.5rem,4dvh)]">
-        <h1 className="display text-[min(3.2rem,7.2dvh)] leading-[0.94]">
-          How normal
-          <br />
-          are you?
-        </h1>
-      </header>
+      {phase.phase !== "live" && <Headline />}
 
       {phase.phase === "live" && (
         <HomePlay round={phase.round} questionIds={questionIds} players={players} yesterday={yesterday} />

@@ -1,13 +1,16 @@
 "use client";
 
+import BandButton from "@/components/BandButton";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import RippleButton from "./RippleButton";
+import { useEffect, useRef, useState } from "react";
+import ChoiceStage from "./ChoiceStage";
+import SliderStage from "./SliderStage";
+import { NextBar, Verdict } from "./RevealView";
 import ProgressDots from "./ProgressDots";
-import { castVote, getProgress, saveAnswer } from "@/lib/client-store";
-import { answerLabel, formatTime, QUESTIONS_PER_ROUND, type Question } from "@/lib/questions";
-import { compareAnswer } from "@/lib/scoring";
-
+import { castVote, firstUnanswered, getProgress, saveAnswer, VoteError } from "@/lib/client-store";
+import { QUESTIONS_PER_ROUND, type Question } from "@/lib/questions";
+import { compareAnswer, type AnswerResult } from "@/lib/scoring";
+import { noBreakHyphens } from "@/lib/nobreak";
 
 export default function QuestionView({
   round,
@@ -21,133 +24,118 @@ export default function QuestionView({
   const router = useRouter();
   const revealHref = `/play/${number}/reveal`;
   const [picked, setPicked] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ message: string; closed: boolean } | null>(null);
+  const [slow, setSlow] = useState(false);
+  // a ref, not state: two taps in the same instant must not both send a vote
+  const busy = useRef(false);
+  // don't take answers until we've checked whether you already answered this one
+  const ready = useRef(false);
+  // choice questions reveal in place: the answers you tapped become the chart
+  const [result, setResult] = useState<AnswerResult | null>(null);
+  const [done, setDone] = useState(false);
+  const isLast = number >= QUESTIONS_PER_ROUND;
+  const nextHref = isLast ? "/results" : `/play/${number + 1}`;
   const [slider, setSlider] = useState<number>(
     question.kind === "slider" ? Math.round((question.min + question.max) / 2) : 0,
   );
 
-  // Already answered? Go straight to the reveal.
+  // Already answered? Go straight to the reveal. Skipped an earlier one? Go back to it.
   useEffect(() => {
-    if (getProgress(round)[question.id]) router.replace(revealHref);
-    else router.prefetch(revealHref);
-  }, [round, question.id, revealHref, router]);
+    if (getProgress(round)[question.id]) return router.replace(revealHref);
+    const first = firstUnanswered(round);
+    if (first !== null && first < number) return router.replace(`/play/${first}`);
+    ready.current = true;
+    router.prefetch(question.kind === "slider" ? revealHref : nextHref);
+      // only on arrival: answering here reveals in place
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [round, question.id]);
 
   async function submit(answer: string) {
-    if (picked) return;
+    if (busy.current || !ready.current) return;
+    busy.current = true;
     setPicked(answer);
     setError(null);
+    // if the crowd is slow to answer, say so instead of sitting there
+    const slowTimer = setTimeout(() => setSlow(true), 1200);
     try {
-      // let the orange fill finish before moving on, so the tap gets its moment
-      const [res] = await Promise.all([castVote(question.id, answer), new Promise((r) => setTimeout(r, 480))]);
-      saveAnswer(round, question.id, compareAnswer(res.answer, res.counts));
-      router.push(revealHref);
+      // let the blue fill finish before moving on, so the tap gets its moment
+      const slider = question.kind === "slider";
+      const [res] = await Promise.all([castVote(question.id, answer), new Promise((r) => setTimeout(r, slider ? 480 : 540))]);
+      const r = compareAnswer(res.answer, res.counts, question);
+      saveAnswer(round, question.id, r);
+      if (slider) router.push(revealHref);
+      else setResult(r);
     } catch (e) {
+      busy.current = false;
       setPicked(null);
-      setError(e instanceof Error ? e.message : "Something went wrong.");
+      setError({
+        message: e instanceof VoteError ? e.message : "Something went wrong counting your answer. Try again.",
+        closed: e instanceof VoteError && e.kind === "closed",
+      });
+    } finally {
+      clearTimeout(slowTimer);
+      setSlow(false);
     }
   }
 
   return (
     <div className="flex-1 flex flex-col">
-      <ProgressDots current={number} />
+      <ProgressDots current={number} done={!!result} />
 
-      <p key={`n-${question.id}`} className="ms-rise mt-10 text-[13px] text-ink/45 tabular-nums">
-        Question {number} of {QUESTIONS_PER_ROUND}
+      <p key={`n-${question.id}`} className="ms-rise meta mt-10">
+        Question {number} / {QUESTIONS_PER_ROUND}
       </p>
-      <h2 key={question.id} className="ms-rise display mt-3 text-[2.6rem] leading-[1.02] text-balance" style={{ animationDelay: "40ms" }}>
-        {question.prompt}
+      <h2
+        key={question.id}
+        className={`ms-rise display mt-3 leading-[1.02] text-balance transition-[font-size,color] duration-[900ms] ease-[cubic-bezier(.75,0,.2,1)] ${
+          result ? "text-[1.5rem] text-ink/55" : "text-[2.6rem]"
+        }`}
+        style={{ animationDelay: "40ms" }}
+      >
+        {noBreakHyphens(question.prompt)}
       </h2>
 
       {question.kind === "slider" ? (
-        <div className="ms-rise mt-auto pt-10 flex flex-col" style={{ animationDelay: "100ms" }}>
-          <SliderValue question={question} value={slider} />
-          <input
-            type="range"
-            min={question.min}
-            max={question.max}
-            step={1}
-            value={slider}
-            onChange={(e) => setSlider(Number(e.target.value))}
-            onPointerUp={() => navigator.vibrate?.(6)}
-            disabled={!!picked}
-            className="ms-range mt-6"
-            style={{ ["--fill" as string]: `${((slider - question.min) / (question.max - question.min)) * 100}%` }}
-            aria-label={question.prompt}
-            aria-valuetext={answerLabel(question, String(slider))}
-          />
-          <div className="flex justify-between text-[13px] text-ink/45 -mt-1">
-            <span>{answerLabel(question, String(question.min))}</span>
-            <span>{answerLabel(question, String(question.max))}</span>
-          </div>
-          <div className="action-bar !mt-6">
-            <RippleButton
-              onClick={() => submit(String(slider))}
-              disabled={!!picked}
-              data-pressed={picked ? "true" : undefined}
-              className="btn btn-ink w-full py-[1.1rem] text-[17px]"
-            >
+        <>
+          <SliderStage question={question} value={slider} onChange={setSlider} disabled={!!picked} />
+          <div className="action-bar !mt-0 !pt-[3px] !bg-none">
+            <BandButton onClick={() => submit(String(slider))} disabled={!!picked} pressed={!!picked} onAccent={false}>
               {picked ? "Adding you to the crowd…" : "Lock it in"}
-            </RippleButton>
+            </BandButton>
           </div>
-        </div>
+        </>
       ) : (
-        <div className="mt-auto pt-10 pb-2">
-          {question.options.map((opt, i) => {
-            const isPicked = picked === opt;
-            return (
-              <RippleButton
-                key={opt}
-                onClick={() => submit(opt)}
-                disabled={!!picked}
-                data-pressed={isPicked ? "true" : undefined}
-                ripple={false}
-                style={{ animationDelay: `${100 + i * 60}ms` }}
-                className={`ms-rise choice ${question.kind === "binary" ? "py-6 text-[1.6rem]" : "text-[1.3rem]"} font-[550] tracking-[-0.025em] ${
-                  picked && !isPicked ? "opacity-30" : ""
-                }`}
-              >
-                <span>{opt}</span>
-                <span className="mark" aria-hidden>
-                  You
-                </span>
-              </RippleButton>
-            );
-          })}
+        <>
+          <ChoiceStage question={question} picked={picked} result={result} onPick={submit} onDone={() => setDone(true)} />
+          {result && (
+            <>
+              <p className={`meta mt-3 !text-ink/60 transition-opacity duration-500 ${done ? "opacity-100" : "opacity-0"}`}>
+                {result.total.toLocaleString()} {result.total === 1 ? "answer" : "answers"} so far
+              </p>
+              <Verdict question={question} result={result} done={done} />
+              <NextBar done={done} isLast={isLast} onNext={() => router.push(nextHref)} />
+            </>
+          )}
+        </>
+      )}
+
+      {/* status sits over the bottom of the screen, so it's seen even when the bands fill it */}
+      {(error || (slow && !result)) && (
+        <div role={error ? "alert" : "status"} className="status-toast">
+          {error ? (
+            <>
+              <span>{error.message}</span>
+              {error.closed && (
+                <button onClick={() => router.replace("/")} className="link !text-ink shrink-0">
+                  Play today’s
+                </button>
+              )}
+            </>
+          ) : (
+            <span>Counting the crowd…</span>
+          )}
         </div>
       )}
-
-      {error && (
-        <p role="alert" className="mt-4 text-[15px] text-ink">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
-
-function SliderValue({ question, value }: { question: Extract<Question, { kind: "slider" }>; value: number }) {
-  const edge =
-    (value === question.max && question.maxLabel) || (value === question.min && question.minLabel) || null;
-  if (edge) {
-    return (
-      <div className="h-[7.5rem] flex items-end">
-        <span className="mega uppercase text-[5.5rem] text-ink">{edge}</span>
-      </div>
-    );
-  }
-  if (question.format === "time") {
-    const t = formatTime(value);
-    return (
-      <div className="h-[7.5rem] flex items-end">
-        <span className="mega text-[8.5rem] text-ink">{t.time}</span>
-        <span className="ml-3 mb-2 text-[1.25rem] font-semibold text-ink/40">{t.ampm}</span>
-      </div>
-    );
-  }
-  return (
-    <div className="h-[7.5rem] flex items-end">
-      <span className="mega text-[8.5rem] text-ink">{value}</span>
-      {question.unit && <span className="ml-3 mb-2 text-[1.25rem] font-semibold text-ink/40">{question.unit}</span>}
     </div>
   );
 }
