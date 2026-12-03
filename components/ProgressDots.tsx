@@ -1,21 +1,11 @@
-import Link from "next/link";
 import { ViewTransition } from "react";
 import { QUESTIONS_PER_ROUND } from "@/lib/questions";
 
-/** Top bar: close (home) + a five-segment progress bar that fills as you go. */
+/** Top bar: a five-segment progress bar that fills as you go. No way out: once you start, you finish. */
 export default function ProgressDots({ current, done = false }: { current: number; done?: boolean }) {
   return (
     <ViewTransition name="progress">
-    <div className="flex items-center h-10 gap-3 pr-11">
-      <Link
-        href="/"
-        aria-label="Back to home"
-        className="h-10 w-10 -ml-2.5 shrink-0 grid place-items-center rounded-full text-ink/60 hover:text-ink"
-      >
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
-          <path d="M6 6l12 12M18 6L6 18" />
-        </svg>
-      </Link>
+    <div className="flex items-center h-10 pr-11">
       <div className="flex-1 flex gap-1" aria-label={`Question ${current} of ${QUESTIONS_PER_ROUND}`}>
         {Array.from({ length: QUESTIONS_PER_ROUND }, (_, i) => {
           const n = i + 1;

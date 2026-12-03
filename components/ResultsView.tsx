@@ -35,7 +35,7 @@ export default function ResultsView({ round }: { round: number }) {
     const sum = summarize(round, getProgress(round));
     if (!sum.complete) {
       const first = firstUnanswered(round);
-      router.replace(sum.answered.length === 0 || first === null ? "/" : `/play/${first}`);
+      router.replace(sum.answered.length === 0 || first === null ? "/" : "/play");
       return;
     }
     if (firstLook.current === null) firstLook.current = firstTime(`results:${round}`);

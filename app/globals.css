@@ -218,8 +218,10 @@ body {
   padding-top: 1.75rem;
   background: linear-gradient(to top, var(--color-paper) 60%, transparent);
 }
-/* Finished today: the home page (header and icons included) stays hidden until the redirect to results lands */
-html[data-done][data-path="/"] main { visibility: hidden; }
+/* Finished today, or partway through: the home page (header and icons included) stays hidden
+   while it sends you on (to results, or back to your next question) */
+html[data-done][data-path="/"] main,
+html[data-partway][data-path="/"] main { visibility: hidden; }
 /* a screen you've already seen this visit appears as it is, without its entrance animations */
 .no-anim .ms-rise, .no-anim .ms-appear, .no-anim .ms-grow { animation: none; }
 /* labels that depend on whether you've finished today (set before paint, see layout) */

@@ -11,10 +11,6 @@ import { streak as getStreak } from "@/lib/streak";
 import { useCountUp } from "@/lib/useCountUp";
 
 
-type State =
-  | { kind: "fresh" }
-  | { kind: "partway"; next: number };
-
 export default function HomePlay({
   round,
   questionIds,
@@ -28,7 +24,6 @@ export default function HomePlay({
   yesterday: string | null;
 }) {
   const router = useRouter();
-  const [state, setState] = useState<State>({ kind: "fresh" });
   const [streak, setStreak] = useState(0);
 
   useEffect(() => {
@@ -41,16 +36,19 @@ export default function HomePlay({
       router.replace("/results");
       return;
     }
-    // not finished today (e.g. a tab left open overnight): make sure the home screen shows
+    // started but not finished: no going home mid-game, back to your next question
+    if (next > 0) {
+      router.replace("/play");
+      return;
+    }
+    // not started today (e.g. a tab left open overnight): make sure the home screen shows
     document.documentElement.removeAttribute("data-done");
-    if (next > 0) setState({ kind: "partway", next: next + 1 });
-    else setState({ kind: "fresh" });
-    router.prefetch("/play/1");
+    document.documentElement.removeAttribute("data-partway");
+    router.prefetch("/play");
   }, [round, questionIds, router]);
 
   function start() {
-    if (state.kind === "partway") return router.push(`/play/${state.next}`);
-    router.push("/play/1");
+    router.push("/play");
   }
 
   // tick up the last few percent, so it reads as live rather than counting from zero
@@ -95,7 +93,7 @@ export default function HomePlay({
 
       <div className="action-bar">
         <BandButton onClick={start}>
-          {state.kind === "partway" ? `Continue · question ${state.next} of 5` : "Play today’s five"}
+          Play today’s five
         </BandButton>
       </div>
     </div>

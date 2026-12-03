@@ -1,64 +1,11 @@
 "use client";
 
+// The shared pieces of every reveal: the verdict line and the Next button.
+
 import BandButton from "@/components/BandButton";
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import Bands from "./Bands";
-import ProgressDots from "./ProgressDots";
-import { getProgress } from "@/lib/client-store";
-import { QUESTIONS_PER_ROUND, type Question } from "@/lib/questions";
-import { noBreakHyphens } from "@/lib/nobreak";
+import { useEffect, useRef } from "react";
+import { type Question } from "@/lib/questions";
 import { EARLY_RESULTS_THRESHOLD, levelFor, revealCopy, type AnswerResult } from "@/lib/scoring";
-
-export default function RevealView({
-  round,
-  number,
-  question,
-}: {
-  round: number;
-  number: number;
-  question: Question;
-}) {
-  const router = useRouter();
-  const [result, setResult] = useState<AnswerResult | null>(null);
-  const [done, setDone] = useState(false);
-  const isLast = number >= QUESTIONS_PER_ROUND;
-  const nextHref = isLast ? "/results" : `/play/${number + 1}`;
-
-  useEffect(() => {
-    const r = getProgress(round)[question.id];
-    if (!r) {
-      router.replace(`/play/${number}`);
-      return;
-    }
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- read localStorage after hydration
-    setResult(r);
-    router.prefetch(nextHref);
-  }, [round, question.id, number, nextHref, router]);
-
-  if (!result) return <div className="flex-1" />;
-
-  return (
-    <div className="flex-1 flex flex-col">
-      <ProgressDots current={number} done />
-
-      <p className="meta mt-10">
-        Question {number} / {QUESTIONS_PER_ROUND}
-      </p>
-      <h2 className="display mt-3 text-[1.5rem] leading-[1.02] text-ink/55 text-balance">{noBreakHyphens(question.prompt)}</h2>
-
-      <div className="mt-8">
-        <Bands question={question} result={result} onDone={() => setDone(true)} />
-        <p className={`meta mt-3 !text-ink/60 transition-opacity duration-500 ${done ? "opacity-100" : "opacity-0"}`}>
-          {result.total.toLocaleString()} {result.total === 1 ? "answer" : "answers"} so far
-        </p>
-      </div>
-
-      <Verdict question={question} result={result} done={done} />
-      <NextBar done={done} isLast={isLast} onNext={() => router.push(nextHref)} />
-    </div>
-  );
-}
 
 /** The one-line read on your answer, fading in once the chart settles. */
 export function Verdict({ question, result, done }: { question: Question; result: AnswerResult; done: boolean }) {

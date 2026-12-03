@@ -47,7 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-dvh flex flex-col">
         {/* Finished today? Hide the home screen before it paints; it then sends you to your results. */}
         <Script id="done-today" strategy="beforeInteractive">
-          {`try{var d=localStorage.getItem("ms:done-date"),t=new Intl.DateTimeFormat("en-CA",{timeZone:${JSON.stringify(TIMEZONE)},year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());if(d===t)document.documentElement.setAttribute("data-done","")}catch(e){}document.documentElement.setAttribute("data-path",location.pathname)`}
+          {`try{var d=localStorage.getItem("ms:done-date"),t=new Intl.DateTimeFormat("en-CA",{timeZone:${JSON.stringify(TIMEZONE)},year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());if(d===t)document.documentElement.setAttribute("data-done","");else if(localStorage.getItem("ms:started-date")===t)document.documentElement.setAttribute("data-partway","")}catch(e){}document.documentElement.setAttribute("data-path",location.pathname)`}
         </Script>
         <main className="stage relative z-10 flex-1 flex flex-col w-full max-w-md mx-auto [container-type:inline-size] px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
           {children}

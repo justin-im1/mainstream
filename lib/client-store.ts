@@ -8,6 +8,8 @@ import { getItem, setItem } from "./storage";
 const DEVICE_KEY = "ms:device";
 /** The date (in the game's timezone) you last finished a round: lets the home page hide itself before it paints. */
 export const DONE_DATE_KEY = "ms:done-date";
+/** The date you last answered anything: mid-game players are sent back to their questions, not shown home. */
+export const STARTED_DATE_KEY = "ms:started-date";
 const roundKey = (round: number) => `ms:v1:round:${round}`;
 
 export function getDeviceId(): string {
@@ -63,9 +65,14 @@ export function saveAnswer(round: number, questionId: string, result: AnswerResu
   const p = getProgress(round);
   p[questionId] = result;
   setItem(roundKey(round), JSON.stringify(p));
+  setItem(STARTED_DATE_KEY, todayInZone());
+  const html = document.documentElement;
   if (Object.keys(p).length >= (getRound(round)?.length ?? 5)) {
     setItem(DONE_DATE_KEY, todayInZone());
-    document.documentElement.setAttribute("data-done", "");
+    html.removeAttribute("data-partway");
+    html.setAttribute("data-done", "");
+  } else {
+    html.setAttribute("data-partway", "");
   }
 }
 

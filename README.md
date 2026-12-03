@@ -58,15 +58,13 @@ All questions are in [`lib/questions.ts`](lib/questions.ts). Edit, push, and Ver
 - Round #1 goes live at midnight **US Eastern** on **2026-12-02**, then one round per day for 5 days.
 - To change this, set `NEXT_PUBLIC_LAUNCH_DATE` / `NEXT_PUBLIC_TIMEZONE` in Vercel (see [`lib/schedule.ts`](lib/schedule.ts)).
 
-## Pages (≈13 page views per full play)
+## Pages
 | URL | Screen |
 |---|---|
-| `/` | Home: masthead, stripes, players today, Play |
-| `/play/1`–`/play/5` | Questions |
-| `/play/1/reveal`–`/play/5/reveal` | Full-screen bands reveal per question |
-| `/results` | Your role, your stripes, rarest answer |
-| `/share` | Share card |
-| `/yesterday` | Final numbers from the previous round |
+| `/` | Home: headline, players today, Play |
+| `/play` | Today's five on one page: each question reveals in place, then Next |
+| `/results` | Your role, rarest answer, all your answers; one-tap share |
+| `/yesterday` | What most people said in the previous round, and your final role |
 | `/seed?key=…` | Private pre-launch voting for friends |
 
 ## Useful SQL (Supabase → SQL Editor)
