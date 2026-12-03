@@ -33,8 +33,8 @@ export function compareAnswer(answer: string, counts: Counts, question?: Questio
     mine = groups.find((g) => g.bin === yours || g.bin.label === yours.label)?.count ?? 0;
     max = Math.max(0, ...groups.map((g) => g.count));
   }
-  // never show "0%" for an answer someone actually gave
-  const pct = total > 0 && mine > 0 ? Math.min(99, Math.max(1, Math.round((mine / total) * 100))) : 0;
+  // never show "0%" for an answer someone actually gave (100% is fine: everyone said it)
+  const pct = total > 0 && mine > 0 ? Math.max(1, Math.round((mine / total) * 100)) : 0;
   return { answer, counts, total, pct, isTop: mine > 0 && mine === max };
 }
 

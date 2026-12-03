@@ -5,16 +5,9 @@ import { getProgress, type RoundProgress } from "@/lib/client-store";
 import { summarize, type RoundSummary } from "@/lib/round-summary";
 import { compareAnswer, type Counts } from "@/lib/scoring";
 import { findQuestion } from "@/lib/questions";
-import { binFor } from "@/lib/bins";
 import type { CrowdRow } from "@/lib/crowd";
 
-type Mine = { live: RoundSummary; final: RoundSummary; keys: Record<string, string> };
-
-/** Your answer as a crowd row sees it: the option, or the slider range it falls in. */
-function keyFor(qid: string, answer: string): string {
-  const q = findQuestion(qid)?.question;
-  return q?.kind === "slider" ? binFor(q, Number(answer)).label : answer;
-}
+type Mine = { live: RoundSummary; final: RoundSummary };
 
 /**
  * Yesterday, laid out like the results page: your final role (re-scored against the final
@@ -33,16 +26,16 @@ export default function YesterdayRecap({ round, counts, rows }: { round: number;
       return;
     }
     const final: RoundProgress = {};
-    const keys: Record<string, string> = {};
     for (const [qid, r] of Object.entries(live)) {
       const c = counts[qid];
       final[qid] = c && Object.keys(c).length ? compareAnswer(r.answer, c, findQuestion(qid)?.question) : r;
-      keys[qid] = keyFor(qid, r.answer);
     }
-    setMine({ live: summarize(round, live), final: summarize(round, final), keys });
+    setMine({ live: summarize(round, live), final: summarize(round, final) });
   }, [round, counts]);
 
-  const agreed = mine ? rows.filter((r) => mine.keys[r.questionId] === r.key).length : 0;
+  // "agreed" = your answer was a most common one (ties count), the same rule your role is scored by
+  const topFor: Record<string, boolean> = Object.fromEntries((mine?.final.answered ?? []).map((a) => [a.questionId, a.result.isTop]));
+  const agreed = mine ? mine.final.withCrowd : 0;
 
   return (
     <>
@@ -65,7 +58,7 @@ export default function YesterdayRecap({ round, counts, rows }: { round: number;
         </div>
         <ul className="border-b hairline">
           {rows.map((row) => {
-            const same = !!mine && mine.keys[row.questionId] === row.key;
+            const same = !!topFor[row.questionId];
             return (
               <li key={row.questionId} className="flex items-baseline gap-4 border-t hairline py-[min(0.75rem,1.1dvh)]">
                 <span className={`mega tabular-nums shrink-0 text-right w-14 text-[min(26px,3.5dvh)] ${same ? "text-accent" : ""}`}>

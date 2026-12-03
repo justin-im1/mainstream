@@ -9,8 +9,9 @@ import Headline from "@/components/Headline";
 import Wordmark from "@/components/Wordmark";
 import { getRound, TOTAL_ROUNDS } from "@/lib/questions";
 import { currentPhase, lastFinishedRound, TIMEZONE } from "@/lib/schedule";
-import { getCounts, getPlayerCount } from "@/lib/db";
-import { headline, roundStats } from "@/lib/yesterday";
+import { cachedCounts, cachedPlayerCount } from "@/lib/cached";
+import { headline } from "@/lib/yesterday";
+import { crowdRows } from "@/lib/crowd";
 
 export default async function Home() {
   await connection(); // depends on today’s date → render per request
@@ -20,7 +21,7 @@ export default async function Home() {
   let questionIds: string[] = [];
   if (phase.phase === "live") {
     questionIds = getRound(phase.round)!.map((q) => q.id);
-    players = await getPlayerCount(questionIds);
+    players = await cachedPlayerCount(questionIds);
   }
 
   // A one-line teaser from yesterday’s final results ("86% left their bed a mess")
@@ -29,7 +30,7 @@ export default async function Home() {
   if (yRound !== null && phase.phase === "live") {
     const yIds = getRound(yRound)!.map((q) => q.id);
     try {
-      yesterday = headline(roundStats(yRound, await getCounts(yIds)));
+      yesterday = headline(crowdRows(yRound, await cachedCounts(yIds)));
     } catch (e) {
       console.error("yesterday teaser failed", e);
     }

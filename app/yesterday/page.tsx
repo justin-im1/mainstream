@@ -6,7 +6,7 @@ import YesterdayRecap from "@/components/YesterdayRecap";
 import { crowdRows } from "@/lib/crowd";
 import { getRound } from "@/lib/questions";
 import { lastFinishedRound } from "@/lib/schedule";
-import { getCounts, getPlayerCount } from "@/lib/db";
+import { cachedCounts, cachedPlayerCount } from "@/lib/cached";
 
 export const metadata = { title: "Yesterday" };
 
@@ -61,7 +61,7 @@ export default async function YesterdayPage() {
   }
 
   const ids = getRound(round)!.map((q) => q.id);
-  const [counts, players] = await Promise.all([getCounts(ids), getPlayerCount(ids)]);
+  const [counts, players] = await Promise.all([cachedCounts(ids), cachedPlayerCount(ids)]);
   const rows = crowdRows(round, counts);
 
   return (

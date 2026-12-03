@@ -5,7 +5,9 @@ import { currentPhase } from "@/lib/schedule";
 import { isMockMode, mockVote } from "@/lib/mock";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const MAX_VOTES_PER_IP_PER_MINUTE = 40;
+// Generous on purpose: mobile carriers put many phones behind one public IP, and a viral spike
+// must not block real players. This only stops scripts; one vote per device per question still holds.
+const MAX_VOTES_PER_IP_PER_MINUTE = 600;
 
 function err(status: number, error: string) {
   return Response.json({ error }, { status });
