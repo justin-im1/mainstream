@@ -76,14 +76,18 @@ export function tierFor(withCrowd: number): Tier {
 }
 
 /** For sliders: share of people strictly below / above your number. */
-export function percentiles(r: AnswerResult): { below: number; above: number } {
+export function percentiles(r: AnswerResult, q?: Question): { below: number; above: number } {
   const mine = Number(r.answer);
+  // for sliders, compare by range so the sentence matches the chart: everyone in ranges above yours, and below
+  const bin = q?.kind === "slider" ? binFor(q, mine) : null;
+  const lo = bin ? bin.lo : mine;
+  const hi = bin ? bin.hi : mine;
   let below = 0;
   let above = 0;
   for (const [a, n] of Object.entries(r.counts)) {
     const v = Number(a);
-    if (v < mine) below += n;
-    else if (v > mine) above += n;
+    if (v < lo) below += n;
+    else if (v > hi) above += n;
   }
   const t = r.total || 1;
   // never "more than 100% of people": you're one of them
@@ -109,7 +113,7 @@ export function revealCopy(q: Question, r: AnswerResult): { headline: string; su
     const mode = modeAnswer(r.counts);
     const modeText = mode !== null ? answerLabel(q, mode) : answerLabel(q, r.answer);
     const takes = SLIDER_TAKES[q.id];
-    const { below, above } = percentiles(r);
+    const { below, above } = percentiles(r, q);
     // in the most common range, or close to the middle either way: that's mainstream
     if (r.isTop || Math.abs(below - above) <= 20) {
       return { headline: "Right in the middle of everyone.", sub: takes?.same ?? "That’s the most common answer." };

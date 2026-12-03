@@ -13,6 +13,7 @@ import { firstUnanswered, getProgress } from "@/lib/client-store";
 import { shareText, summarize, type RoundSummary } from "@/lib/round-summary";
 import { TOTAL_ROUNDS } from "@/lib/questions";
 import { playLand } from "@/lib/sound";
+import { firstTime } from "@/lib/seen";
 
 export default function ResultsView({ round }: { round: number }) {
   const router = useRouter();
@@ -22,7 +23,10 @@ export default function ResultsView({ round }: { round: number }) {
   const [origin, setOrigin] = useState("");
   const [note, setNote] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
-  const rarePct = useCountUp(s?.rarest?.result.pct ?? 0, 1100, 650);
+  // the reveal (count-up, rows rising in, the "land" sound) plays on your first look this visit only
+  const firstLook = useRef<boolean | null>(null);
+  const [animate, setAnimate] = useState(true);
+  const rarePct = useCountUp(s?.rarest?.result.pct ?? 0, 1100, 650, 0, !animate);
   const cardRef = useRef<HTMLDivElement>(null);
   // the story image, made in the background so the share sheet opens the instant you tap
   const imageRef = useRef<File | null>(null);
@@ -34,9 +38,12 @@ export default function ResultsView({ round }: { round: number }) {
       router.replace(sum.answered.length === 0 || first === null ? "/" : `/play/${first}`);
       return;
     }
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- read localStorage after hydration
+    if (firstLook.current === null) firstLook.current = firstTime(`results:${round}`);
+     
+    setAnimate(firstLook.current);
     setS(sum);
     setOrigin(window.location.origin);
+    if (!firstLook.current) return;
     const t = setTimeout(playLand, 450);
     return () => clearTimeout(t);
   }, [round, router]);
@@ -101,7 +108,7 @@ export default function ResultsView({ round }: { round: number }) {
   const rare = s.rarest;
 
   return (
-    <div className="flex-1 flex flex-col">
+    <div className={`flex-1 flex flex-col ${animate ? "" : "no-anim"}`}>
       {/* Who you are. Spacing and type scale with the screen's height, so the whole page fits on one screen. */}
       <section className="pt-[min(1.6rem,1.6dvh)]">
         <p className="text-[17px] text-ink/70 ms-rise pr-24" style={{ animationDelay: "120ms" }}>

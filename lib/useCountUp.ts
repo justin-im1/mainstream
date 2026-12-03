@@ -4,12 +4,13 @@ import { useEffect, useState } from "react";
 
 /**
  * Counts up to `target` with an ease-out, starting from `from` (0 by default).
- * Jumps straight there with reduced motion.
+ * Jumps straight there with reduced motion, or when `skip` is set.
  */
-export function useCountUp(target: number, ms = 1100, delay = 0, from = 0) {
+export function useCountUp(target: number, ms = 1100, delay = 0, from = 0, skip = false) {
   const [v, setV] = useState(from);
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    // skip: already seen this visit, so show the number as it is
+    if (skip || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- jump straight to the final value
       setV(target);
       return;
@@ -23,6 +24,6 @@ export function useCountUp(target: number, ms = 1100, delay = 0, from = 0) {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [target, ms, delay, from]);
+  }, [target, ms, delay, from, skip]);
   return v;
 }

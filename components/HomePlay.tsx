@@ -3,7 +3,8 @@
 import BandButton from "@/components/BandButton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { firstTime } from "@/lib/seen";
 import Headline from "./Headline";
 import { getProgress } from "@/lib/client-store";
 import { streak as getStreak } from "@/lib/streak";
@@ -53,7 +54,15 @@ export default function HomePlay({
   }
 
   // tick up the last few percent, so it reads as live rather than counting from zero
-  const count = useCountUp(players, 1400, 200, Math.floor(players * 0.94));
+  // only on the first look this visit; coming back shows the number as it is
+  const firstLook = useRef<boolean | null>(null);
+  const [skipCount, setSkipCount] = useState(false);
+  useEffect(() => {
+    if (firstLook.current === null) firstLook.current = firstTime("home-crowd");
+     
+    setSkipCount(!firstLook.current);
+  }, []);
+  const count = useCountUp(players, 1400, 200, Math.floor(players * 0.94), skipCount);
 
   return (
     // hidden (not removed) for players who already finished today, until the redirect lands

@@ -96,7 +96,7 @@ export default function Bands({
       className="bleed flex flex-col ms-wipe"
       style={{ height: "min(46dvh, 420px)", gap: GAP }}
       role="img"
-      aria-label={groups.map((g) => `${g.label}: ${g.pct}%`).join(", ")}
+      aria-label={groups.map((g) => `${g.label}: ${g.pct}%${g.isYou ? " (you)" : ""}`).join(", ")}
     >
       {h > 0 &&
         groups.map((g, i) => {
@@ -125,7 +125,6 @@ export default function Bands({
                   } transition-colors duration-500`}
                 >
                   {g.label}
-                  {big && phase === 2 && <span className="eyebrow ml-2.5 text-on-accent/75">You</span>}
                 </span>
                 {big ? (
                   <span

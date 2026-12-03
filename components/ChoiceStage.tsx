@@ -151,16 +151,8 @@ export default function ChoiceStage({
                 }`}
                 style={{ fontSize: split ? (tight ? 13 : 15) : n <= 2 ? 30 : 24 }}
               >
-                {/* a long answer may clamp, but the "You" tag beside it never gets cut off */}
+                {/* the blue says it's yours; no "You" tag needed (screen readers get it from the chart's label) */}
                 <span className={`min-w-0 ${split ? "line-clamp-2" : ""}`}>{opt}</span>
-                {mine && (
-                  <span
-                    className="eyebrow ml-2.5 shrink-0 text-on-accent/85 ms-appear"
-                    style={{ fontSize: split ? 11 : 12, animationDelay: "300ms" }}
-                  >
-                    You
-                  </span>
-                )}
               </span>
               {g &&
                 (mine ? (
