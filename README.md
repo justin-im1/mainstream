@@ -41,7 +41,9 @@ NEXT_PUBLIC_LAUNCH_DATE=$(date +%F) npm run dev
 ### 4. Deploy to Vercel
 1. Push this folder to a new GitHub repo, then in Vercel use **Add New → Project** and import it.
    Or, without GitHub, run `npx vercel` in this folder.
-2. In **Project → Settings → Environment Variables**, add `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SEED_KEY`, `IP_HASH_SALT`.
+2. In **Project → Settings → Environment Variables**, add `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SEED_KEY`, `IP_HASH_SALT`,
+   and **`NEXT_PUBLIC_LAUNCH_DATE`** set to the day Day 1 goes live (e.g. `2026-12-04`; the default is `2026-12-02`).
+   If you use a custom domain, also set `NEXT_PUBLIC_SITE_URL` (e.g. `https://mainstream.game`) so link previews point at it.
 3. Redeploy after adding the variables.
 4. In **Project → Analytics**, click **Enable** (Web Analytics). This counts page views, including moving between screens.
 

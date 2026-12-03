@@ -1,9 +1,8 @@
-import Link from "next/link";
 import { connection } from "next/server";
-import Countdown from "@/components/Countdown";
 import Page from "@/components/Page";
-import HomeStripes from "@/components/HomeStripes";
 import HomePlay from "@/components/HomePlay";
+import LaunchCountdown from "@/components/LaunchCountdown";
+import BandButton from "@/components/BandButton";
 import HowToButton from "@/components/HowToButton";
 import Headline from "@/components/Headline";
 import Wordmark from "@/components/Wordmark";
@@ -49,28 +48,34 @@ export default async function Home() {
         <HomePlay round={phase.round} questionIds={questionIds} players={players} yesterday={yesterday} />
       )}
 
+      {/* Before launch: same layout as the live home, with the countdown where the crowd count goes */}
       {phase.phase === "before" && (
-        <div className="ms-rise mt-12">
-          <HomeStripes />
-          <p className="display text-[2.4rem] mt-10">Doors open in</p>
-          <p className="mega text-[6rem] mt-2">
-            {phase.daysUntil === 1 ? <Countdown /> : `${phase.daysUntil} days`}
+        <>
+          <p className="ms-rise mt-5 text-[17px] text-ink/60" style={{ animationDelay: "150ms" }}>
+            5 questions a day. See how you compare.
           </p>
-          <p className="mt-4 text-ink/60">
-            Round 1 starts at midnight {TIMEZONE.split("/")[1]?.replace("_", " ")} time.
-          </p>
-        </div>
+          <section className="flex-1 flex flex-col justify-end pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+            <div className="border-t hairline pt-4">
+              <p className="meta">First five drop in</p>
+              <p className="mega text-[3.4rem] tabular-nums mt-2">
+                {phase.daysUntil === 1 ? <LaunchCountdown /> : `${phase.daysUntil} days`}
+              </p>
+              <p className="mt-2 text-[15px] text-ink/60">Midnight, {TIMEZONE.split("/")[1]?.replace("_", " ")} time.</p>
+            </div>
+          </section>
+        </>
       )}
 
+      {/* After the last day */}
       {phase.phase === "over" && (
-        <div className="ms-rise mt-12">
-          <HomeStripes />
-          <p className="display text-[2.8rem] mt-10">That’s a wrap.</p>
-          <p className="mt-3 text-ink/60 text-balance">All {TOTAL_ROUNDS} rounds are done. Thanks for playing.</p>
-          <Link href="/yesterday" className="btn btn-ink mt-8 px-8 py-4 text-lg">
-            See the final results
-          </Link>
-        </div>
+        <>
+          <p className="ms-rise mt-5 text-[17px] text-ink/60 text-balance" style={{ animationDelay: "150ms" }}>
+            That’s a wrap: all {TOTAL_ROUNDS} days are done. Thanks for playing.
+          </p>
+          <div className="action-bar">
+            <BandButton href="/yesterday">See the final results</BandButton>
+          </div>
+        </>
       )}
     </Page>
   );

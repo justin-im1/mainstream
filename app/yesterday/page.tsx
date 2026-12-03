@@ -5,7 +5,7 @@ import { connection } from "next/server";
 import YesterdayRecap from "@/components/YesterdayRecap";
 import { crowdRows } from "@/lib/crowd";
 import { getRound } from "@/lib/questions";
-import { lastFinishedRound } from "@/lib/schedule";
+import { currentPhase, lastFinishedRound } from "@/lib/schedule";
 import { cachedCounts, cachedPlayerCount } from "@/lib/cached";
 
 export const metadata = { title: "Yesterday" };
@@ -23,11 +23,19 @@ function Back() {
 }
 
 function Action() {
+  // after the last day there's no "today" to play, so the button just goes home
+  const over = currentPhase().phase === "over";
   return (
     <div className="action-bar mt-[min(2.5rem,2.4dvh)]">
       <BandButton href="/">
-        <span className="when-not-done">Play today’s five</span>
-        <span className="when-done">See today’s result</span>
+        {over ? (
+          "Back home"
+        ) : (
+          <>
+            <span className="when-not-done">Play today’s five</span>
+            <span className="when-done">See today’s result</span>
+          </>
+        )}
       </BandButton>
     </div>
   );
@@ -45,6 +53,7 @@ function Title() {
 export default async function YesterdayPage() {
   await connection();
   const round = lastFinishedRound();
+  const launched = currentPhase().phase !== "before";
 
   if (round === null) {
     return (
@@ -53,9 +62,17 @@ export default async function YesterdayPage() {
         <header className="mt-[min(1.6rem,2dvh)]">
           <p className="meta">Final results</p>
           <Title />
-          <p className="mt-4 text-[17px] text-ink/70 text-balance">No results yet. Today’s answers become the first ones at midnight.</p>
+          <p className="mt-4 text-[17px] text-ink/70 text-balance">
+            {launched ? "No results yet. Today’s answers become the first ones at midnight." : "No results yet. The first ones arrive the day after launch."}
+          </p>
         </header>
-        <Action />
+        {launched ? (
+          <Action />
+        ) : (
+          <div className="action-bar mt-[min(2.5rem,2.4dvh)]">
+            <BandButton href="/">Back home</BandButton>
+          </div>
+        )}
       </Page>
     );
   }

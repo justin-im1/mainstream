@@ -29,7 +29,7 @@ export const CHOICE_TAKES: Record<string, Record<string, string>> = {
     Zero: "{pct}% of people have never blocked a soul. Saints, or no enemies yet.",
     "1–5": "{pct}% of people keep a short, well-earned list.",
     "6–20": "{pct}% of people have a carefully curated list of enemies.",
-    "20+": "{pct}% of people work the block button like a bouncer.",
+    "21+": "{pct}% of people work the block button like a bouncer.",
   },
   // Day 2
   r2q2: {

@@ -71,8 +71,8 @@ export const ROUNDS: Question[][] = [
     },
     {
       id: "r1q5", emoji: "🚫", kind: "pick", prompt: "How many people have you blocked?",
-      options: ["Zero", "1–5", "6–20", "20+"],
-      who: { Zero: "have never blocked anyone", "1–5": "have blocked 1–5 people", "6–20": "have blocked 6–20 people", "20+": "have blocked 20+ people" },
+      options: ["Zero", "1–5", "6–20", "21+"],
+      who: { Zero: "have never blocked anyone", "1–5": "have blocked 1–5 people", "6–20": "have blocked 6–20 people", "21+": "have blocked 21+ people" },
     },
   ],
   // ── Day 2 · Thursday ─────────────────────────────────────
