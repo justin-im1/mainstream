@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 const STEPS = [
   "Answer 5 questions honestly.",
-  "Watch the crowd split. Blue is you.",
+  "Watch the crowd split.",
   "Get your role for the day.",
   "New questions every day.",
 ];

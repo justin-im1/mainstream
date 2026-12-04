@@ -553,3 +553,11 @@ dialog[open]::backdrop { animation: ms-backdrop-in 250ms ease both; }
     padding-bottom: 2.5rem;
   }
 }
+
+/* The home poster: as big as the column and the window's height allow, with room left for the
+   count, yesterday's result and the Play button. Short windows set it on two lines instead of four. */
+.poster { font-size: max(3.4rem, min(calc(100cqw / 3.1), calc((100dvh - 30rem) / 3.44))); }
+@media (max-height: 679px) {
+  .poster { font-size: max(2.2rem, min(calc(100cqw / 5.2), calc((100dvh - 30rem) / 1.72))); }
+  .poster-br { display: none; }
+}
