@@ -12,8 +12,11 @@ export const DONE_DATE_KEY = "ms:done-date";
 export const STARTED_DATE_KEY = "ms:started-date";
 const roundKey = (round: number) => `ms:v1:round:${round}`;
 
-export function getDeviceId(): string {
-  let id = getItem(DEVICE_KEY);
+/** Seed votes (the private /seed link) get their own id, so a friend who seeds still plays for real on the day. */
+const SEED_DEVICE_KEY = "ms:seed-device";
+
+export function getDeviceId(key: string = DEVICE_KEY): string {
+  let id = getItem(key);
   if (!id) {
     id =
       typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -23,7 +26,7 @@ export function getDeviceId(): string {
             const r = (Math.random() * 16) | 0;
             return (c === "x" ? r : (r & 3) | 8).toString(16);
           });
-    setItem(DEVICE_KEY, id);
+    setItem(key, id);
   }
   return id;
 }
@@ -100,7 +103,7 @@ export async function castVote(questionId: string, answer: string, seedKey?: str
     res = await fetch("/api/vote", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ questionId, answer, deviceId: getDeviceId(), seedKey }),
+      body: JSON.stringify({ questionId, answer, deviceId: getDeviceId(seedKey ? SEED_DEVICE_KEY : DEVICE_KEY), seedKey }),
       signal: ctrl.signal,
     });
   } catch {

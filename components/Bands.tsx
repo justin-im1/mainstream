@@ -5,12 +5,17 @@ import { buildGroups, type Group } from "@/lib/groups";
 import type { Question } from "@/lib/questions";
 import type { AnswerResult } from "@/lib/scoring";
 import { buzz, playLand, playLaunch } from "@/lib/sound";
+import { fitChartHeight } from "@/lib/fit-chart";
 
 export const GAP = 3;
-const MIN_BAND = 34;
+export const MIN_BAND = 34;
+
+/** The thinnest a band gets: a little thinner on short windows, so the whole reveal still fits. */
+export const minBand = () => (typeof window !== "undefined" && window.innerHeight < 700 ? 28 : MIN_BAND);
 
 /** Band heights: proportional to people, but never too thin to read. */
 export function bandHeights(groups: Group[], total: number, h: number): number[] {
+  const MIN_BAND = minBand();
   const room = h - GAP * (groups.length - 1);
   const share = groups.map((g) => (total ? g.count / total : 1 / groups.length));
   const small = share.map((s) => s * room < MIN_BAND);
@@ -45,9 +50,13 @@ export default function Bands({
     onDoneRef.current = onDone;
   });
 
+  // as tall as it can be (up to its usual size) while the verdict and Next button still fit on screen
   useLayoutEffect(() => {
-    setH(boxRef.current?.getBoundingClientRect().height ?? 420);
-  }, []);
+    const box = boxRef.current;
+    if (!box) return setH(420);
+    const n = groups.length;
+    setH(fitChartHeight(box, box.getBoundingClientRect().height, Math.max(150, n * minBand() + (n - 1) * GAP)));
+  }, [groups.length]);
 
   const you = groups.find((g) => g.isYou);
 
@@ -94,7 +103,7 @@ export default function Bands({
     <div
       ref={boxRef}
       className="bleed flex flex-col ms-wipe"
-      style={{ height: "min(46dvh, 420px)", gap: GAP }}
+      style={{ height: h || "min(46dvh, 420px)", gap: GAP }}
       role="img"
       aria-label={groups.map((g) => `${g.label}: ${g.pct}%${g.isYou ? " (you)" : ""}`).join(", ")}
     >

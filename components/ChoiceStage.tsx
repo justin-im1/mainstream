@@ -6,16 +6,17 @@ import { buildGroups } from "@/lib/groups";
 import type { Question } from "@/lib/questions";
 import type { AnswerResult } from "@/lib/scoring";
 import { buzz, playLand, playTap } from "@/lib/sound";
+import { fitChartHeight } from "@/lib/fit-chart";
+import { minBand } from "./Bands";
 
 type ChoiceQuestion = Exclude<Question, { kind: "slider" }>;
 
-/** How tall the chart settles once the crowd is in. */
-const revealHeight = () => {
-  // on wide screens the game lives in a scrolling stage that is shorter than the window
-  const stage = document.querySelector("main");
-  const h = Math.min(window.innerHeight, stage?.clientHeight || window.innerHeight);
-  // short screens get a slightly shorter chart, so the verdict fits without scrolling the header away
-  return Math.min(h * (h < 720 ? 0.36 : 0.4), 380);
+/** How tall the chart settles once the crowd is in: its usual size, or less if that's what fits on screen. */
+const revealHeight = (stage: HTMLElement | null, n: number) => {
+  const h = window.innerHeight;
+  const usual = Math.min(h * (h < 720 ? 0.36 : 0.4), 380);
+  if (!stage) return usual;
+  return fitChartHeight(stage, usual, Math.max(150, n * minBand() + (n - 1) * GAP));
 };
 
 /**
@@ -63,14 +64,14 @@ export default function ChoiceStage({
     if (reduce) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- reduced motion: jump to the end state
       setSplit(true);
-      setStageH(revealHeight());
+      setStageH(revealHeight(stageRef.current, n));
       setCount(target);
       onDoneRef.current();
       return;
     }
     const raf1 = requestAnimationFrame(() => {
       setSplit(true);
-      setStageH(revealHeight());
+      setStageH(revealHeight(stageRef.current, n));
     });
     let raf = 0;
     const start = performance.now() + 120;
@@ -102,7 +103,7 @@ export default function ChoiceStage({
   return (
     <div
       ref={stageRef}
-      className={`bleed mt-8 flex flex-col ${frozen ? "" : "flex-1 min-h-[18rem]"} ${split ? "" : "-mb-[max(1.5rem,env(safe-area-inset-bottom))]"}`}
+      className={`bleed mt-8 [@media(max-height:700px)]:mt-5 flex flex-col ${frozen ? "" : "flex-1 min-h-[18rem]"} ${split ? "" : "-mb-[max(1.5rem,env(safe-area-inset-bottom))]"}`}
       style={{
         gap: GAP,
         height: frozen ? stageH : undefined,

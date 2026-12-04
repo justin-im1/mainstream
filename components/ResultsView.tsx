@@ -23,6 +23,8 @@ export default function ResultsView({ round }: { round: number }) {
   const [origin, setOrigin] = useState("");
   const [note, setNote] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
+  // browsers with no share sheet (e.g. Firefox on desktop) get no Share button at all
+  const [canShare, setCanShare] = useState(false);
   // the reveal (count-up, rows rising in, the "land" sound) plays on your first look this visit only
   const firstLook = useRef<boolean | null>(null);
   const [animate, setAnimate] = useState(true);
@@ -43,6 +45,7 @@ export default function ResultsView({ round }: { round: number }) {
     setAnimate(firstLook.current);
     setS(sum);
     setOrigin(window.location.origin);
+    setCanShare(typeof navigator.share === "function");
     if (!firstLook.current) return;
     const t = setTimeout(playLand, 450);
     return () => clearTimeout(t);
@@ -50,7 +53,7 @@ export default function ResultsView({ round }: { round: number }) {
 
   // Render the story card to a PNG once the page has settled.
   useEffect(() => {
-    if (!s || !origin) return;
+    if (!s || !origin || !canShare) return;
     let cancelled = false;
     const t = setTimeout(async () => {
       try {
@@ -66,7 +69,7 @@ export default function ResultsView({ round }: { round: number }) {
       cancelled = true;
       clearTimeout(t);
     };
-  }, [s, origin]);
+  }, [s, origin, canShare]);
 
   function flash(text: string) {
     setNote(text);
@@ -82,14 +85,11 @@ export default function ResultsView({ round }: { round: number }) {
     try {
       if (file && navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file], text: origin });
-      } else if (navigator.share) {
-        await navigator.share({ text });
       } else {
-        await navigator.clipboard.writeText(text);
-        flash("Copied your result ✓");
+        await navigator.share({ text });
       }
     } catch (e) {
-      // closing the share sheet isn't an error
+      // closing the share sheet isn't an error; if sharing itself failed, copy instead
       if ((e as Error)?.name !== "AbortError") {
         try {
           await navigator.clipboard.writeText(text);
@@ -139,43 +139,51 @@ export default function ResultsView({ round }: { round: number }) {
         <YourAnswers items={s.answered} rarestId={rare.questionId} animate />
       </section>
 
-      <div className="action-bar mt-[min(2.5rem,2.4dvh)] !pt-[min(1.75rem,2.6dvh)]">
-        {(note || nextLive) && (
-          <p className="action-meta">
-            {note ? (
-              <span className="font-medium text-ink">{note}</span>
-            ) : (
-              <>
-                <button onClick={share} className="link">
-                  Share today’s result
-                </button>
-                <span className="font-semibold text-ink">New questions are live</span>
-              </>
-            )}
-          </p>
-        )}
-        {nextLive ? (
-          <BandButton onClick={() => router.replace("/")}>Play Day {round + 1}</BandButton>
-        ) : (
-          <>
-            {/* not shown, but still ticking: at midnight the page switches to "New questions are live" */}
-            {round < TOTAL_ROUNDS && (
-              <span hidden>
-                <Countdown onZero={() => setNextLive(true)} />
-              </span>
-            )}
-            {/* pressed is set, so the tap goes straight to the share sheet (no fill delay) */}
-            <BandButton onClick={share} pressed={sharing} icon="share">
-              Share your result
-            </BandButton>
-          </>
-        )}
-      </div>
+      {/* not shown, but still ticking: at midnight the page switches to "New questions are live" */}
+      {!nextLive && round < TOTAL_ROUNDS && (
+        <span hidden>
+          <Countdown onZero={() => setNextLive(true)} />
+        </span>
+      )}
+
+      {/* the bottom bar only when it has something in it: no share sheet in this browser and no new day yet means none */}
+      {(canShare || nextLive || note) && (
+        <div className="action-bar mt-[min(2.5rem,2.4dvh)] !pt-[min(1.75rem,2.6dvh)]">
+          {(note || nextLive) && (
+            <p className="action-meta">
+              {note ? (
+                <span className="font-medium text-ink">{note}</span>
+              ) : (
+                <>
+                  {canShare && (
+                    <button onClick={share} className="link">
+                      Share today’s result
+                    </button>
+                  )}
+                  <span className="font-semibold text-ink">New questions are live</span>
+                </>
+              )}
+            </p>
+          )}
+          {nextLive ? (
+            <BandButton onClick={() => router.replace("/")}>Play Day {round + 1}</BandButton>
+          ) : (
+            canShare && (
+              // pressed is set, so the tap goes straight to the share sheet (no fill delay)
+              <BandButton onClick={share} pressed={sharing} icon="share">
+                Share your result
+              </BandButton>
+            )
+          )}
+        </div>
+      )}
 
       {/* the story image is drawn from this card, kept off screen */}
-      <div aria-hidden className="fixed top-0 left-[-10000px] pointer-events-none">
-        <StoryCard ref={cardRef} s={s} host={origin.replace(/^https?:\/\//, "")} />
-      </div>
+      {canShare && (
+        <div aria-hidden className="fixed top-0 left-[-10000px] pointer-events-none">
+          <StoryCard ref={cardRef} s={s} host={origin.replace(/^https?:\/\//, "")} />
+        </div>
+      )}
     </div>
   );
 }

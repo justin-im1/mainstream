@@ -35,7 +35,7 @@ export function Verdict({ question, result, done }: { question: Question; result
   return (
     <div
       ref={ref}
-      className={`mt-8 transition-all duration-700 ${done ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"} ${
+      className={`mt-8 [@media(max-height:700px)]:mt-5 transition-all duration-700 ${done ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"} ${
         done && rare ? "ms-shake" : ""
       }`}
     >

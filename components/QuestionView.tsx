@@ -58,6 +58,8 @@ export default function QuestionView({
       const slider = question.kind === "slider";
       const [res] = await Promise.all([castVote(question.id, answer), new Promise((r) => setTimeout(r, slider ? 480 : 540))]);
       const r = compareAnswer(res.answer, res.counts, question);
+      // the server keeps your first answer (say, from another tab): show that one as yours
+      if (res.answer !== answer) setPicked(res.answer);
       saveAnswer(round, question.id, r);
       setResult(r);
     } catch (e) {
@@ -74,10 +76,10 @@ export default function QuestionView({
   }
 
   return (
-    <div className="flex-1 flex flex-col">
+    <div data-reveal-root className="flex-1 flex flex-col">
       <ProgressDots current={number} done={!!result} />
 
-      <p key={`n-${question.id}`} className="ms-rise meta mt-10">
+      <p key={`n-${question.id}`} className="ms-rise meta mt-10 [@media(max-height:700px)]:mt-6">
         Question {number} / {QUESTIONS_PER_ROUND}
       </p>
       <h2
@@ -93,7 +95,7 @@ export default function QuestionView({
       {question.kind === "slider" ? (
         result ? (
           // the slider gives way to the crowd's ranges, right where it was
-          <div className="mt-8">
+          <div className="mt-8 [@media(max-height:700px)]:mt-5">
             <Bands question={question} result={result} onDone={() => setDone(true)} />
           </div>
         ) : (
