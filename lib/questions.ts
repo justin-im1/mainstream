@@ -70,9 +70,9 @@ export const ROUNDS: Question[][] = [
       who: { "Shoes on, it’s fine": "wear shoes inside the house", "Shoes off at the door": "make everyone take their shoes off" },
     },
     {
-      id: "r1q5", emoji: "🚫", kind: "pick", prompt: "How many people have you blocked?",
-      options: ["Zero", "1–5", "6–20", "21+"],
-      who: { Zero: "have never blocked anyone", "1–5": "have blocked 1–5 people", "6–20": "have blocked 6–20 people", "21+": "have blocked 21+ people" },
+      id: "r1q5", emoji: "📧", kind: "pick", prompt: "How many unread emails do you have?",
+      options: ["Zero", "1–99", "100–999", "1,000+"],
+      who: { Zero: "keep their inbox at zero", "1–99": "have 1–99 unread emails", "100–999": "have 100–999 unread emails", "1,000+": "have 1,000+ unread emails" },
     },
   ],
   // ── Day 2 · Thursday ─────────────────────────────────────
@@ -99,8 +99,8 @@ export const ROUNDS: Question[][] = [
     },
     {
       id: "r2q4", emoji: "🚿", kind: "binary", prompt: "Do you win fake arguments in the shower?",
-      options: ["Undefeated", "No, I’m normal"],
-      who: { Undefeated: "win fake arguments in the shower", "No, I’m normal": "don’t argue with imaginary people" },
+      options: ["Undefeated", "Never"],
+      who: { Undefeated: "win fake arguments in the shower", Never: "don’t have arguments in the shower" },
     },
     {
       id: "r2q5", emoji: "💬", kind: "pick", prompt: "Your role in the group chat?",
@@ -124,7 +124,7 @@ export const ROUNDS: Question[][] = [
     {
       id: "r3q2", emoji: "✈️", kind: "binary", prompt: "Is it OK to recline your seat on a plane?",
       options: ["Yes, I recline", "Never, it’s rude"],
-      who: { "Yes, I recline": "recline their plane seat without guilt", "Never, it’s rude": "think reclining your seat is a crime" },
+      who: { "Yes, I recline": "recline their plane seat without guilt", "Never, it’s rude": "think reclining your seat is rude" },
     },
     {
       id: "r3q3", emoji: "🧹", kind: "pick", prompt: "When do you actually clean your room?",
@@ -166,13 +166,13 @@ export const ROUNDS: Question[][] = [
       who: { "One long message": "send one long text", "Lots of tiny texts": "send 7 tiny texts instead of 1" },
     },
     {
-      id: "r4q5", emoji: "🔍", kind: "pick", prompt: "Deepest you’ve scrolled on someone’s profile?",
-      options: ["Just the top", "A few months back", "Years deep", "Liked an old post 💀"],
+      id: "r4q5", emoji: "⏰", kind: "pick", prompt: "How many alarms do you set in the morning?",
+      options: ["Just one", "2–3", "4 or more", "No alarm"],
       who: {
-        "Just the top": "only look at the top of a profile",
-        "A few months back": "scroll a few months deep on profiles",
-        "Years deep": "scroll years deep on people’s profiles",
-        "Liked an old post 💀": "have accidentally liked an old post while scrolling",
+        "Just one": "set just one alarm",
+        "2–3": "set 2–3 alarms every morning",
+        "4 or more": "set 4 or more alarms every morning",
+        "No alarm": "wake up without an alarm",
       },
     },
   ],
@@ -206,7 +206,7 @@ export const ROUNDS: Question[][] = [
     {
       id: "r5q5", emoji: "💧", kind: "binary", prompt: "Is water wet?",
       options: ["Yes, obviously", "No, it makes things wet"],
-      who: { "Yes, obviously": "think water is wet", "No, it makes things wet": "will die on the hill that water isn’t wet" },
+      who: { "Yes, obviously": "think water is wet", "No, it makes things wet": "insist water isn’t wet" },
     },
   ],
 ];

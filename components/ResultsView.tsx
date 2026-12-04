@@ -12,7 +12,7 @@ import { fitStyle } from "@/lib/fit";
 import { firstUnanswered, getProgress } from "@/lib/client-store";
 import { shareText, summarize, type RoundSummary } from "@/lib/round-summary";
 import { TOTAL_ROUNDS } from "@/lib/questions";
-import { playLand } from "@/lib/sound";
+import { playResult } from "@/lib/sound";
 import { firstTime } from "@/lib/seen";
 
 export default function ResultsView({ round }: { round: number }) {
@@ -47,7 +47,7 @@ export default function ResultsView({ round }: { round: number }) {
     setOrigin(window.location.origin);
     setCanShare(typeof navigator.share === "function");
     if (!firstLook.current) return;
-    const t = setTimeout(playLand, 450);
+    const t = setTimeout(playResult, 450);
     return () => clearTimeout(t);
   }, [round, router]);
 

@@ -12,6 +12,7 @@ import { castVote, saveAnswer, VoteError } from "@/lib/client-store";
 import { QUESTIONS_PER_ROUND, type Question } from "@/lib/questions";
 import { compareAnswer, type AnswerResult } from "@/lib/scoring";
 import { noBreakHyphens } from "@/lib/nobreak";
+import { buzz, playTap } from "@/lib/sound";
 
 /**
  * One question, start to finish, without leaving the page: answer it, watch the crowd split
@@ -102,7 +103,12 @@ export default function QuestionView({
           <>
             <SliderStage question={question} value={slider} onChange={setSlider} disabled={!!picked} />
             <div className="action-bar !mt-0 !pt-[3px] !bg-none">
-              <BandButton onClick={() => submit(String(slider))} disabled={!!picked} pressed={!!picked} onAccent={false}>
+              <BandButton onClick={() => {
+                  if (busy.current) return;
+                  playTap();
+                  buzz(8);
+                  submit(String(slider));
+                }} disabled={!!picked} pressed={!!picked} onAccent={false}>
                 {picked ? "Adding you to the crowd…" : "Lock it in"}
               </BandButton>
             </div>

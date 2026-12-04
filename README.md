@@ -85,6 +85,6 @@ There are no points and no right answers.
 - Slider questions also say where you fall ("You slept less than 74% of people").
 - Results and the share card show your **stripes**: one row per question, split by how everyone answered, with your slice in blue. The copied text turns them into emoji rows (🟧 = share of people who answered like you).
 - Your role for the round depends on how many answers were the most common one:
-  5 → NPC · 4 → Background Extra · 3 → Side Character · 2 → Plot Twist · 1 → Main Character · 0 → Final Boss.
+  5 → Mainstream Icon · 4 → Background Extra · 3 → Side Character · 2 → Plot Twist · 1 → Main Character · 0 → Final Boss.
   Edit names and lines in [`lib/scoring.ts`](lib/scoring.ts).
 - The results screen also shows your **rarest answer** ("You're in the 4% who sleep with socks on"). Phrasing comes from each question's `who` field in [`lib/questions.ts`](lib/questions.ts).

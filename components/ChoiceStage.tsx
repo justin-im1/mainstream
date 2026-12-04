@@ -5,7 +5,7 @@ import { bandHeights, GAP } from "./Bands";
 import { buildGroups } from "@/lib/groups";
 import type { Question } from "@/lib/questions";
 import type { AnswerResult } from "@/lib/scoring";
-import { buzz, playLand, playTap } from "@/lib/sound";
+import { buzz, playLand, playLaunch, playTap } from "@/lib/sound";
 import { fitChartHeight } from "@/lib/fit-chart";
 import { minBand } from "./Bands";
 
@@ -69,6 +69,8 @@ export default function ChoiceStage({
       onDoneRef.current();
       return;
     }
+    // the same sounds as a slider reveal: the crowd pours in, then yours lands
+    playLaunch(0.85);
     const raf1 = requestAnimationFrame(() => {
       setSplit(true);
       setStageH(revealHeight(stageRef.current, n));

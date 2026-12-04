@@ -57,7 +57,7 @@ export function levelFor(r: Pick<AnswerResult, "pct" | "isTop">): Level {
 /** The round’s role, by how many of your answers were the most common one. */
 export type Tier = {
   name: string;
-  /** "an NPC", "a Plot Twist", "the Final Boss" */
+  /** "a Mainstream Icon", "a Plot Twist", "the Final Boss" */
   article: "a " | "an " | "the ";
   line: string;
 };
@@ -68,7 +68,7 @@ export const TIERS: Tier[] = [
   { name: "Plot Twist", article: "a ", line: "Normal enough to be suspicious." }, // 2
   { name: "Side Character", article: "a ", line: "The friend in everyone’s photo dump." }, // 3
   { name: "Background Extra", article: "a ", line: "You’d blend into any crowd scene." }, // 4
-  { name: "NPC", article: "an ", line: "Default settings. No notes." }, // 5
+  { name: "Mainstream Icon", article: "a ", line: "You are the crowd." }, // 5
 ];
 
 export function tierFor(withCrowd: number): Tier {

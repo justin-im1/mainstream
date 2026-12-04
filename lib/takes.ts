@@ -13,7 +13,7 @@ export const CHOICE_TAKES: Record<string, Record<string, string>> = {
   // Day 1
   r1q2: {
     Guilty: "{pct}% of people are also “5 minutes away” from their own bed.",
-    Never: "{pct}% of people say they’ve never done it. Sure.",
+    Never: "{pct}% of people only send “on my way” from the actual way.",
   },
   r1q3: {
     "Play it at 2x": "{pct}% of people love their friends at exactly double speed.",
@@ -22,18 +22,18 @@ export const CHOICE_TAKES: Record<string, Record<string, string>> = {
     "Never listen": "{pct}% of people have a graveyard of unheard voice notes.",
   },
   r1q4: {
-    "Shoes on, it’s fine": "{pct}% of people treat the living room like a sidewalk.",
+    "Shoes on, it’s fine": "{pct}% of people’s shoes have seen every room in the house.",
     "Shoes off at the door": "{pct}% of people own a shoe rack and a strong opinion.",
   },
   r1q5: {
-    Zero: "{pct}% of people have never blocked a soul. Saints, or no enemies yet.",
-    "1–5": "{pct}% of people keep a short, well-earned list.",
-    "6–20": "{pct}% of people have a carefully curated list of enemies.",
-    "21+": "{pct}% of people work the block button like a bouncer.",
+    Zero: "{pct}% of people are living the inbox-zero dream.",
+    "1–99": "{pct}% of people keep their inbox on a short leash.",
+    "100–999": "{pct}% of people have made peace with the red number.",
+    "1,000+": "{pct}% of people run their inbox like a museum.",
   },
   // Day 2
   r2q2: {
-    Annoyed: "{pct}% of people actually wanted to go out. Wild.",
+    Annoyed: "{pct}% of people already had the outfit picked out.",
     Relieved: "{pct}% of people were secretly praying for that text.",
   },
   r2q3: {
@@ -43,7 +43,7 @@ export const CHOICE_TAKES: Record<string, Record<string, string>> = {
   },
   r2q4: {
     Undefeated: "{pct}% of people are undefeated against imaginary opponents.",
-    "No, I’m normal": "{pct}% of people claim they’ve never won a shower argument. Suspicious.",
+    Never: "{pct}% of people just… shower. Peacefully.",
   },
   r2q5: {
     "The planner": "{pct}% of people are the reason anything ever happens.",
@@ -63,12 +63,12 @@ export const CHOICE_TAKES: Record<string, Record<string, string>> = {
   },
   r3q4: {
     "Say bye to everyone": "{pct}% of people turn leaving into a 40-minute farewell tour.",
-    "Just vanish": "{pct}% of people leave like a ghost. Nobody notices till Tuesday.",
+    "Just vanish": "{pct}% of people skip the closing ceremony.",
   },
   r3q5: {
-    "Just take it": "{pct}% of people see the last slice and simply take it.",
+    "Just take it": "{pct}% of people believe the last slice belongs to the brave.",
     "Ask if anyone wants it": "{pct}% of people ask, quietly hoping everyone says no.",
-    "Leave it forever": "{pct}% of people let the last slice die alone.",
+    "Leave it forever": "{pct}% of people leave the last slice as a monument to good manners.",
   },
   // Day 4
   r4q2: {
@@ -85,15 +85,15 @@ export const CHOICE_TAKES: Record<string, Record<string, string>> = {
     "Lots of tiny texts": "{pct}% of people send seven texts where one would do.",
   },
   r4q5: {
-    "Just the top": "{pct}% of people have healthy boundaries. Or no curiosity.",
-    "A few months back": "{pct}% of people do a light background check.",
-    "Years deep": "{pct}% of people could pass an exam on someone’s 2016.",
-    "Liked an old post 💀": "{pct}% of people know the specific horror of the accidental like.",
+    "Just one": "{pct}% of people trust themselves with a single alarm.",
+    "2–3": "{pct}% of people like a backup for the backup.",
+    "4 or more": "{pct}% of people start every morning with a snooze negotiation.",
+    "No alarm": "{pct}% of people just wake up on their own. Somehow.",
   },
   // Day 5
   r5q2: {
-    "Yes, it’s hostile": "{pct}% of people read “k” as a declaration of war.",
-    "No, it means okay": "{pct}% of people think “k” just means okay. Bold.",
+    "Yes, it’s hostile": "{pct}% of people see “k” and replay the whole conversation.",
+    "No, it means okay": "{pct}% of people see “k” and feel absolutely nothing.",
   },
   r5q3: {
     "The Chair exists": "{pct}% of people own a chair nobody has sat on in years.",
@@ -101,12 +101,12 @@ export const CHOICE_TAKES: Record<string, Record<string, string>> = {
   },
   r5q4: {
     "Pick up": "{pct}% of people answer the phone like it’s 2005.",
-    "Let it ring, then text": "{pct}% of people answer phone calls with a text.",
+    "Let it ring, then text": "{pct}% of people screen calls like a celebrity.",
     "Assume something’s wrong": "{pct}% of people assume a phone call means bad news.",
   },
   r5q5: {
     "Yes, obviously": "{pct}% of people say water is wet. Case closed?",
-    "No, it makes things wet": "{pct}% of people are ready to argue about this at Thanksgiving.",
+    "No, it makes things wet": "{pct}% of people have a whole speech ready for this one.",
   },
 };
 
@@ -117,13 +117,13 @@ export const SLIDER_TAKES: Record<string, SliderTakes> = {
     same: "Perfectly calibrated. Annoyingly reasonable.",
   },
   r2q1: {
-    more: "That’s not a home screen, that’s a cry for help.",
+    more: "Your home screen is a to-do list in disguise.",
     less: "Notifications fear you.",
     same: "A perfectly normal amount of ignoring things.",
   },
   r3q1: {
     more: "You remember life before group chats.",
-    less: "You had a phone before you had opinions.",
+    less: "You were group-chatting before you could ride a bike.",
     same: "Right on schedule with everyone else.",
   },
   r4q1: {
