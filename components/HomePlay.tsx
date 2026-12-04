@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { firstTime } from "@/lib/seen";
 import Headline from "./Headline";
-import { getProgress } from "@/lib/client-store";
+import { getProgress, hasStarted, markStarted } from "@/lib/client-store";
 import { streak as getStreak } from "@/lib/streak";
 import { useCountUp } from "@/lib/useCountUp";
 
@@ -36,8 +36,8 @@ export default function HomePlay({
       router.replace("/results");
       return;
     }
-    // started but not finished: no going home mid-game, back to your next question
-    if (next > 0) {
+    // started (Play tapped, answered or not) but not finished: no going home mid-game
+    if (next > 0 || hasStarted(round)) {
       router.replace("/play");
       return;
     }
@@ -48,6 +48,7 @@ export default function HomePlay({
   }, [round, questionIds, router]);
 
   function start() {
+    markStarted(round);
     router.push("/play");
   }
 

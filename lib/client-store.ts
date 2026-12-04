@@ -8,7 +8,7 @@ import { getItem, setItem } from "./storage";
 const DEVICE_KEY = "ms:device";
 /** The date (in the game's timezone) you last finished a round: lets the home page hide itself before it paints. */
 export const DONE_DATE_KEY = "ms:done-date";
-/** The date you last answered anything: mid-game players are sent back to their questions, not shown home. */
+/** The date you last started a round: mid-game players are sent back to their questions, not shown home. */
 export const STARTED_DATE_KEY = "ms:started-date";
 const roundKey = (round: number) => `ms:v1:round:${round}`;
 
@@ -62,6 +62,24 @@ export function getProgress(round: number): RoundProgress {
     if (ids.has(id) && isResult(v)) out[id] = v;
   }
   return out;
+}
+
+const startedKey = (round: number) => `ms:v1:started:${round}`;
+
+/**
+ * Tapping "Play today's five" starts the round: from then on there's no going back to the
+ * home screen (it sends you to your next question), even before you've answered anything.
+ */
+export function markStarted(round: number) {
+  setItem(startedKey(round), "1");
+  setItem(STARTED_DATE_KEY, todayInZone());
+  // hides the home screen straight away if you press Back (see the data-partway rule in globals.css)
+  document.documentElement.setAttribute("data-partway", "");
+}
+
+/** Has this round been started (Play tapped or anything answered) on this device? */
+export function hasStarted(round: number): boolean {
+  return getItem(startedKey(round)) === "1" || Object.keys(getProgress(round)).length > 0;
 }
 
 export function saveAnswer(round: number, questionId: string, result: AnswerResult) {

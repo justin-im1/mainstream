@@ -9,7 +9,7 @@ import Countdown from "./Countdown";
 import StoryCard, { STORY_H, STORY_W } from "./StoryCard";
 import YourAnswers from "./YourAnswers";
 import { fitStyle } from "@/lib/fit";
-import { firstUnanswered, getProgress } from "@/lib/client-store";
+import { getProgress, hasStarted } from "@/lib/client-store";
 import { shareText, summarize, type RoundSummary } from "@/lib/round-summary";
 import { TOTAL_ROUNDS } from "@/lib/questions";
 import { playResult } from "@/lib/sound";
@@ -36,8 +36,8 @@ export default function ResultsView({ round }: { round: number }) {
   useEffect(() => {
     const sum = summarize(round, getProgress(round));
     if (!sum.complete) {
-      const first = firstUnanswered(round);
-      router.replace(sum.answered.length === 0 || first === null ? "/" : "/play");
+      // started but not finished: back to your next question; never started: home
+      router.replace(hasStarted(round) ? "/play" : "/");
       return;
     }
     if (firstLook.current === null) firstLook.current = firstTime(`results:${round}`);
