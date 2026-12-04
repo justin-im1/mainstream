@@ -20,6 +20,11 @@ create index if not exists votes_ip_recent_idx on public.votes (ip_hash, created
 -- service-role key, so the public (anon) key can't read or write anything.
 alter table public.votes enable row level security;
 
+-- Only the server's key may touch votes: it reads them (counts, rate limit) and adds new ones.
+-- Granted explicitly, so this works even with "Grant API access to new tables automatically" off.
+revoke all on table public.votes from anon, authenticated;
+grant select, insert on table public.votes to service_role;
+
 -- Vote counts per answer for a list of questions.
 create or replace function public.question_counts(qids text[])
 returns table (question_id text, answer text, n bigint)
