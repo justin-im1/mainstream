@@ -556,8 +556,16 @@ dialog[open]::backdrop { animation: ms-backdrop-in 250ms ease both; }
 
 /* The home poster: as big as the column and the window's height allow, with room left for the
    count, yesterday's result and the Play button. Short windows set it on two lines instead of four. */
-.poster { font-size: max(3.4rem, min(calc(100cqw / 3.1), calc((100dvh - 30rem) / 3.44))); }
-@media (max-height: 679px) {
-  .poster { font-size: max(2.2rem, min(calc(100cqw / 5.2), calc((100dvh - 30rem) / 1.72))); }
+.poster { font-size: max(3.4rem, min(calc(100cqw / 3.1), calc((100dvh - 31rem) / 3.44))); }
+@media (max-height: 699px) {
+  .poster { font-size: max(2.2rem, min(calc(100cqw / 5.2), calc((100dvh - 31rem) / 1.72))); }
   .poster-br { display: none; }
+}
+
+/* No light sliver under the bottom button. The page doesn't bounce past its edges (that bounce is what
+   showed the background under the button), and on phone-sized layouts, where the button sits on the
+   screen's bottom edge, its dark colour carries on below the edge in case a browser bounces anyway. */
+html { overscroll-behavior-y: none; }
+@media (max-width: 767px) {
+  .action-bar .btn-band { box-shadow: 0 120px 0 0 var(--color-ink); }
 }

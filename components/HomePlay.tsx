@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { firstTime } from "@/lib/seen";
 import Headline from "./Headline";
+import PrivacyLink from "./PrivacyLink";
 import { getProgress, hasStarted, markStarted } from "@/lib/client-store";
 import { streak as getStreak } from "@/lib/streak";
 import { useCountUp } from "@/lib/useCountUp";
@@ -92,7 +93,9 @@ export default function HomePlay({
           )}
         </section>
 
-      <div className="action-bar">
+      {/* the privacy link takes the bar's top padding, so the screen doesn't grow */}
+      <div className="action-bar !pt-3">
+        <PrivacyLink />
         <BandButton onClick={start}>
           Play today’s five
         </BandButton>

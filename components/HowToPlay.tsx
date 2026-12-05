@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 const STEPS = [
@@ -93,6 +94,11 @@ export default function HowToPlay({
             </li>
           ))}
         </ol>
+        <p className="ms-step mt-4 text-[13px]" style={{ animationDelay: `${120 + STEPS.length * 50}ms` }}>
+          <Link href="/privacy" className="link">
+            Privacy
+          </Link>
+        </p>
       </div>
     </dialog>
   );

@@ -4,6 +4,7 @@ import HomePlay from "@/components/HomePlay";
 import LaunchCountdown from "@/components/LaunchCountdown";
 import BandButton from "@/components/BandButton";
 import HowToButton from "@/components/HowToButton";
+import PrivacyLink from "@/components/PrivacyLink";
 import Headline from "@/components/Headline";
 import Wordmark from "@/components/Wordmark";
 import { getRound, TOTAL_ROUNDS } from "@/lib/questions";
@@ -62,6 +63,9 @@ export default async function Home() {
               </p>
               <p className="mt-2 text-[15px] text-ink/60">Midnight, {TIMEZONE.split("/")[1]?.replace("_", " ")} time.</p>
             </div>
+            <div className="mt-6 -mb-[0.85rem] -mx-[var(--gutter)]">
+              <PrivacyLink />
+            </div>
           </section>
         </>
       )}
@@ -72,7 +76,8 @@ export default async function Home() {
           <p className="ms-rise mt-5 text-[17px] text-ink/60 text-balance" style={{ animationDelay: "150ms" }}>
             That’s a wrap: all {TOTAL_ROUNDS} days are done. Thanks for playing.
           </p>
-          <div className="action-bar">
+          <div className="action-bar !pt-3">
+            <PrivacyLink />
             <BandButton href="/yesterday">See the final results</BandButton>
           </div>
         </>
