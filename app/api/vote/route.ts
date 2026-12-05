@@ -5,15 +5,33 @@ import { currentPhase } from "@/lib/schedule";
 import { isMockMode, mockVote } from "@/lib/mock";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-// Generous on purpose: mobile carriers put many phones behind one public IP, and a viral spike
-// must not block real players. This only stops scripts; one vote per device per question still holds.
-const MAX_VOTES_PER_IP_PER_MINUTE = 600;
+// Mobile carriers and school/office Wi-Fi put many real players behind one public IP, so this stays
+// roomy: 300 votes per 10 minutes is about 60 full rounds from one address. It's there to slow scripts.
+const RATE_WINDOW_MS = 10 * 60_000;
+const MAX_VOTES_PER_IP_PER_WINDOW = 300;
 
 function err(status: number, error: string) {
   return Response.json({ error }, { status });
 }
 
+/**
+ * Votes only come from this site's own pages. Browsers always say which site a request comes from
+ * (the Origin header), so another website can't quietly make its visitors vote here.
+ */
+function fromOtherSite(request: Request): boolean {
+  const origin = request.headers.get("origin");
+  if (!origin) return false; // not sent by a browser page (e.g. a direct request): the other checks apply
+  try {
+    return new URL(origin).host !== new URL(request.url).host;
+  } catch {
+    return true;
+  }
+}
+
 export async function POST(request: Request) {
+  if (fromOtherSite(request)) return err(403, "Votes can only come from the game.");
+  // our pages always send JSON; anything else is a form or script from somewhere else
+  if (!request.headers.get("content-type")?.startsWith("application/json")) return err(415, "Bad request.");
   if (isMockMode()) return mockPost(request);
   if (!isDbConfigured()) return err(503, "The game isn't connected to its database yet.");
 
@@ -52,13 +70,13 @@ export async function POST(request: Request) {
   const supabase = db();
 
   if (!isSeed) {
-    const since = new Date(Date.now() - 60_000).toISOString();
+    const since = new Date(Date.now() - RATE_WINDOW_MS).toISOString();
     const { count } = await supabase
       .from("votes")
       .select("id", { count: "exact", head: true })
       .eq("ip_hash", ipHash)
       .gte("created_at", since);
-    if ((count ?? 0) >= MAX_VOTES_PER_IP_PER_MINUTE) {
+    if ((count ?? 0) >= MAX_VOTES_PER_IP_PER_WINDOW) {
       return err(429, "Whoa, slow down! Try again in a minute.");
     }
   }
